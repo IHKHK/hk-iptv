@@ -60,6 +60,61 @@ EXCLUDED_ENTRY_TERMS = (
     "czech",
 )
 EXCLUDED_GROUPS = {"Shop", "Auto"}
+# 已知失效 (403/timeout) 嘅 URL，每次更新自動剔除
+BLOCKED_URLS = {
+    "https://hoytv-live-stream.hoy.tv/ch77/index-fhd.m3u8",
+    "https://hoytv-live-stream.hoy.tv/ch78/index-fhd.m3u8",
+    "http://173.208.234.146/live/nowxw.m3u8",
+    "http://mag.trexlive.me:80/play/live.php?extension=ts&mac=00:1A:79:06:9A:77&stream=153399",
+    "http://74.91.26.218:82/live/inews.m3u8",
+    "http://iactive-clink.com:8081/live/yifaTV-007.m3u8",
+    "http://main.light-ott.net:80/play/live.php?extension=ts&mac=00:1B:79:42:10:51&stream=1495601",
+    "http://mag.trexlive.me:80/play/live.php?extension=ts&mac=00:1A:79:72:F3:F0&stream=153399",
+    "http://116.77.33.98:44330/tsfile/live/1009_1.m3u8?key=txiptv&playlive=0&authid=0",
+    "http://31.43.191.125:8080/restream/restream/34560",
+    "http://php.jdshipin.com:8880/TVOD/iptv.php?id=fct3",
+    "http://218.206.193.218:8888/hls/66/index.m3u8",
+    "http://zmgd.zyrnet.com:8888/hls/110/index.m3u8",
+    "http://219.145.93.74:10000/tsfile/live/1002_1.m3u8?key=txiptv&playlive=1&authid=0",
+    "https://7612-5516-affc-d88b.kylintv.tv/live/pxinhd_iphone.m3u8",
+    "http://173.208.234.146/live/fhzw.m3u8",
+    "http://31.43.191.125:8080/restream/restream/34629",
+    "http://218.206.193.218:8888/hls/67/index.m3u8",
+    "http://mag.trexlive.me:80/play/live.php?extension=ts&mac=00:1A:79:7E:2F:ED&stream=114695",
+    "http://zmgd.zyrnet.com:8888/hls/109/index.m3u8",
+    "http://173.208.234.146/live/fhzx.m3u8",
+    "http://31.43.191.125:8080/restream/restream/34641",
+    "http://173.208.234.146/live/fhxg.m3u8",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=huali2",
+    "http://r.jdshipin.com/ZQ4kN",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=mzt2",
+    "http://116.77.33.98:44330/tsfile/live/1012_1.m3u8?key=txiptv&playlive=0&authid=0",
+    "https://rthklive2-lh.akamaihd.net/i/rthk32_1@168450/index_2052_av-b.m3u8",
+    "http://r.jdshipin.com/CkuBd",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=wxxw",
+    "http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/01.m3u8",
+    "http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/02.m3u8",
+    "http://ottproxy2.ist.ooo/livehls/MOB-U1-NO/03.m3u8",
+    "http://31.43.191.125:8080/restream/restream/34848",
+    "http://r.jdshipin.com/qClQf",
+    "http://r.jdshipin.com/qrfbg",
+    "http://r.jdshipin.com/n90gt",
+    "http://r.jdshipin.com/GeWKr",
+    "http://php.jdshipin.com:8880/TVOD/iptv.php?id=fct4",
+    "http://116.77.33.98:44330/tsfile/live/1008_1.m3u8?key=txiptv&playlive=0&authid=0",
+    "http://45.192.97.170:8880/play/1215.m3u8",
+    "http://php.jdshipin.com:8880/TVOD/iptv.php?id=j1",
+    "https://v3.mediacast.hk/webcast/bshdlive-pc/playlist.m3u8",
+    "http://r.jdshipin.com/sFw4S",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=hoytv",
+    "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk31",
+    "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk32",
+    "http://r.jdshipin.com/Nr5jq",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=j2",
+    "http://r.jdshipin.com/vSJvl",
+    "http://r.jdshipin.com/TcKr2",
+    "http://php.jdshipin.com/TVOD/iptv.php?id=viutv2",
+}
 PRIORITY_GROUPS = ["Hong Kong", "China", "Taiwan", "Japan", "Korea"]
 
 # 2. 包含關鍵字 (必須包含這些字才抓取)
@@ -212,6 +267,7 @@ def filter_unwanted_entries(content):
     )
     header = lines[:first_entry]
     entries = []
+    removed_blocked = 0
     for entry in get_m3u_entries(content):
         group = re.search(r'group-title="([^"]*)"', entry[0])
         metadata = entry[0].casefold()
@@ -219,9 +275,13 @@ def filter_unwanted_entries(content):
             continue
         if any(term in metadata for term in EXCLUDED_ENTRY_TERMS):
             continue
+        urls = {line.strip() for line in entry if line.strip().startswith("http")}
+        if urls & BLOCKED_URLS:
+            removed_blocked += 1
+            continue
         entries.append(entry)
 
-    print(f"🧹 篩選後保留 {len(entries)} 個頻道。", flush=True)
+    print(f"🧹 篩選後保留 {len(entries)} 個頻道 (剔除 {removed_blocked} 個已知失效源)。", flush=True)
     return "\n".join(header + [line for entry in entries for line in entry])
 
 def set_group_title(line, group_name):

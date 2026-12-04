@@ -41,6 +41,11 @@ REPLAY_GROUPS = {
 JAPAN_SOURCE = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_japan.m3u8"
 KOREA_SOURCE = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_korea.m3u8"
 TAIWAN_SOURCE = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_taiwan.m3u8"
+SAMSUNGTVPLUS_SOURCE = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/refs/heads/main/playlists/samsungtvplus_all.m3u"
+COUNTRY_GROUP_SOURCES = [
+    (SAMSUNGTVPLUS_SOURCE, "Canada", "Canada"),
+    (SAMSUNGTVPLUS_SOURCE, "United States", "United States"),
+]
 IYOUHUN_SOURCE = "https://www.iyouhun.com/tv/zb"
 ALLOWED_COUNTRIES = {"US", "CA", "UK", "GB", "HK", "CN", "TW", "JP", "KR"}
 COUNTRIES_SOURCE = "https://iptv-org.github.io/api/countries.json"
@@ -293,6 +298,31 @@ def get_country_entries(source, country, existing_urls):
     )
     return entries, existing_japan_urls
 
+def get_country_group_entries(source, group_name, target_group, existing_urls):
+    try:
+        response = requests.get(source, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        print(f"⚠️ 無法更新 {target_group} 清單: {e}", flush=True)
+        return []
+
+    entries = []
+    for entry in get_m3u_entries(response.text):
+        group = re.search(r'group-title="([^"]*)"', entry[0])
+        if not group or group.group(1) != group_name:
+            continue
+
+        urls = [line.strip() for line in entry if line.strip().startswith("http")]
+        if not urls or any(url in existing_urls for url in urls):
+            continue
+
+        entry[0] = set_group_title(entry[0], target_group)
+        entries.append(entry)
+        existing_urls.update(urls)
+
+    print(f"🌐 已加入 {len(entries)} 個 {target_group} 頻道。", flush=True)
+    return entries
+
 def get_iyouhun_hong_kong_entries(existing_urls):
     try:
         response = requests.get(IYOUHUN_SOURCE, timeout=60)
@@ -463,6 +493,10 @@ def generate_all_m3u(hk_channels):
     extra_entries.extend(japan_entries)
     extra_entries.extend(korea_entries)
     extra_entries.extend(taiwan_entries)
+    for source, group_name, target_group in COUNTRY_GROUP_SOURCES:
+        extra_entries.extend(
+            get_country_group_entries(source, group_name, target_group, existing_urls)
+        )
     extra_entries.extend(get_iyouhun_hong_kong_entries(existing_urls))
 
     if extra_entries:

@@ -1,6 +1,7 @@
 import requests
 import re
 import datetime
+from concurrent.futures import ThreadPoolExecutor
 from opencc import OpenCC
 
 # 初始化繁簡轉換器
@@ -156,12 +157,24 @@ STATIC_CHANNELS = [
 # --- 邏輯區 ---
 
 def check_url(url):
-    """檢測鏈接是否有效 (超時 2 秒)"""
+    """檢測鏈接是否有效 (並發 + 短 timeout)"""
     try:
         response = requests.get(url, timeout=2, stream=True)
         return response.status_code == 200
     except:
         return False
+
+def check_urls(channels, workers=32):
+    """並發檢測多個頻道，回傳有效嘅頻道列表 (保持原順序)"""
+    results = [False] * len(channels)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {
+            pool.submit(check_url, ch["url"]): index
+            for index, ch in enumerate(channels)
+        }
+        for future, index in future_map.items():
+            results[index] = future.result()
+    return [ch for ch, ok in zip(channels, results) if ok]
 
 def get_sort_key(item):
     name = item["name"]
@@ -475,15 +488,10 @@ def generate_m3u(channels):
     for static in STATIC_CHANNELS:
         final_list.append(static)
         
-    # 2. 檢測網路源
-    for i, ch in enumerate(channels):
-        print(f"[{i+1}/{total}] 檢測: {ch['name']} ...", end=" ", flush=True)
-        
-        if check_url(ch['url']):
-            final_list.append(ch)
-            print("🟢 有效", flush=True)
-        else:
-            print("🔴 失效", flush=True)
+    # 2. 檢測網路源 (並發)
+    valid_channels = check_urls(channels)
+    final_list.extend(valid_channels)
+    print(f"🟢 有效 {len(valid_channels)} / 🔴 失效 {total - len(valid_channels)}", flush=True)
 
     # 3. 排序
     print("\n🔄 正在進行排序...", flush=True)

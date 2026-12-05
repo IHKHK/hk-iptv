@@ -48,6 +48,19 @@ COUNTRY_GROUP_SOURCES = [
     (SAMSUNGTVPLUS_SOURCE, "United States", "United States"),
 ]
 IYOUHUN_SOURCE = "https://www.iyouhun.com/tv/zb"
+IPTV445_SOURCE = "https://iptv.445569.xyz/live.m3u"
+IPTV445_HK_GROUP = "🔥港澳台频道[普通]"
+# 445569 普通 group 內，名稱對應 Hong Kong 既有頻道嘅改名
+IPTV445_HK_NAME_MAP = {
+    "翡翠台": "翡翠台",
+    "TVB Plus": "TVB Plus",
+    "TVB星河": "TVB星河",
+    "RTHK31": "RTHK31",
+    "RTHK32": "RTHK32",
+    "HOY76": "HOY TV",
+    "HOY77": "HOY 資訊台",
+    "HOY78": "HOY 國際財經台",
+}
 ALLOWED_COUNTRIES = {"US", "CA", "UK", "GB", "HK", "CN", "TW", "JP", "KR"}
 COUNTRIES_SOURCE = "https://iptv-org.github.io/api/countries.json"
 EXCLUDED_ENTRY_TERMS = (
@@ -131,11 +144,53 @@ LOGO_OVERRIDES = {
     "鳳凰香港": "https://iptv.yang-1989.xyz/logo/凤凰香港台.webp",
     "HOY TV": "https://iptv.yang-1989.xyz/logo/HOY TV.webp",
     "HOY 資訊台": "https://iptv.yang-1989.xyz/logo/HOY 資訊台.webp",
+    "HOY 國際財經台": "https://iptv.yang-1989.xyz/logo/HOY 資訊台.webp",
     "ViuTV": "https://iptv.yang-1989.xyz/logo/ViuTV.webp",
     "ViuTVsix": "https://iptv.yang-1989.xyz/logo/ViuTVsix.webp",
     "TVB Plus": "https://iptv.yang-1989.xyz/logo/TVB Plus.webp",
     "RTHK31": "https://iptv.yang-1989.xyz/logo/RTHK31.webp",
     "RTHK32": "https://iptv.yang-1989.xyz/logo/RTHK32.webp",
+}
+# 香港頻道名稱統一 (移除 字幕/官方/電台/回看/Relay 等後綴，及常見別名)
+NAME_OVERRIDES = {
+    "明珠台(字幕)": "明珠台",
+    "明珠台(WebVTT字幕)": "明珠台",
+    "明珠台「Relay」": "明珠台",
+    "TVB明珠台": "明珠台",
+    "TVB Plus(字幕)": "TVB Plus",
+    "TVB Plus(WebVTT字幕)": "TVB Plus",
+    "TVB Plus「Relay」": "TVB Plus",
+    "翡翠台4K(字幕)": "翡翠台4K",
+    "翡翠台(字幕)": "翡翠台",
+    "翡翠台(WebVTT字幕)": "翡翠台",
+    "翡翠台「Relay」": "翡翠台",
+    "Now直播台「Relay」": "Now直播台",
+    "鳳凰衛視·資訊「72小時回看」": "鳳凰資訊",
+    "TVB無線新聞": "無綫新聞台",
+    "無線新聞台": "無綫新聞台",
+    "無綫新聞台「Relay」": "無綫新聞台",
+    "Now新聞台「Relay」": "Now新聞台",
+    "NOW新聞": "Now新聞台",
+    "NOW新聞台": "Now新聞台",
+    "NOW NEWS": "Now新聞台",
+    "ViuTV「Relay」": "ViuTV",
+    "ViuTVsix「Relay」": "ViuTVsix",
+    "HOY78": "HOY 資訊台",
+    "HOY資訊台": "HOY 資訊台",
+    "港台電視31 (官方)": "港台電視31",
+    "港台電視31": "RTHK31",
+    "港台電視32": "RTHK32",
+    "RTHK31": "RTHK31",
+    "RTHK32": "RTHK32",
+    "鳳凰衛視·中文「72小時回看」": "鳳凰中文",
+    "AM864「電台」": "AM864",
+    "雷霆881「電台」": "雷霆881",
+    "叱吒903「電台」": "叱咤903",
+    "PopC「Relay」": "PopC",
+    "Love Nature 4K「Relay」": "Love Nature 4K",
+    "Now Sports 精選「Relay」": "Now Sports 精選",
+    "澳視澳門「官方」": "澳視澳門",
+    "澳門Macau「官方」": "澳門Macau",
 }
 
 # 2. 包含關鍵字 (必須包含這些字才抓取)
@@ -445,6 +500,41 @@ def get_iyouhun_hong_kong_entries(existing_urls):
     print(f"🇭🇰 已加入 {len(entries)} 個游魂港澳台頻道。", flush=True)
     return entries
 
+def get_iptv445_hong_kong_entries(existing_urls):
+    """由 iptv.445569.xyz 普通 group 搬香港台 (TVB 全部，TVBS 除外)"""
+    try:
+        response = requests.get(IPTV445_SOURCE, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        print(f"⚠️ 無法更新 445569 清單: {e}", flush=True)
+        return []
+
+    entries = []
+    for entry in get_m3u_entries(response.text):
+        group = re.search(r'group-title="([^"]*)"', entry[0])
+        if not group or group.group(1) != IPTV445_HK_GROUP:
+            continue
+
+        name = entry[0].rpartition(",")[2].strip()
+        if "tvbs" in name.lower().replace(" ", ""):
+            continue
+
+        target = IPTV445_HK_NAME_MAP.get(name)
+        if not target:
+            continue
+
+        urls = [line.strip() for line in entry if line.strip().startswith("http")]
+        if not urls or any(url in existing_urls for url in urls):
+            continue
+
+        entry[0] = set_group_title(entry[0], "Hong Kong")
+        entry[0] = entry[0].rpartition(",")[0] + "," + target
+        entries.append(entry)
+        existing_urls.update(urls)
+
+    print(f"🇭🇰 已加入 {len(entries)} 個 445569 香港頻道。", flush=True)
+    return entries
+
 def fetch_and_parse():
     found_channels = []
     
@@ -540,6 +630,15 @@ def normalize_group(line):
     categories = group.group(1).split(";")
     return f'{line[:group.start()]}group-title="{categories[0]}"{line[group.end():]}'
 
+def normalize_hk_channel_name(line):
+    """香港頻道名稱統一 (只套用於 Hong Kong)"""
+    if not line.startswith("#EXTINF") or 'group-title="Hong Kong"' not in line:
+        return line
+    head, separator, name = line.rpartition(",")
+    if not separator:
+        return line
+    return f'{head}{separator}{NAME_OVERRIDES.get(name.strip(), name)}'
+
 def apply_logo_override(line):
     """同名頻道統一 logo (只套用於 Hong Kong / China / Taiwan)"""
     if not line.startswith("#EXTINF"):
@@ -577,7 +676,11 @@ def generate_all_m3u(hk_channels):
         return
 
     global_lines = [
-        apply_logo_override(traditionalize_entry_name(normalize_group(line)))
+        apply_logo_override(
+            normalize_hk_channel_name(
+                traditionalize_entry_name(normalize_group(line))
+            )
+        )
         for line in response.text.rstrip().splitlines()
     ]
     global_content = filter_allowed_country_entries("\n".join(global_lines))
@@ -613,6 +716,7 @@ def generate_all_m3u(hk_channels):
             get_country_group_entries(source, group_name, target_group, existing_urls)
         )
     extra_entries.extend(get_iyouhun_hong_kong_entries(existing_urls))
+    extra_entries.extend(get_iptv445_hong_kong_entries(existing_urls))
 
     if extra_entries:
         extra_content = "# Added from hk_live.m3u and Yang replay source\n"

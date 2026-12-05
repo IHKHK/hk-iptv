@@ -166,9 +166,12 @@ NAME_OVERRIDES = {
     "翡翠台「Relay」": "翡翠台",
     "Now直播台「Relay」": "Now直播台",
     "鳳凰衛視·資訊「72小時回看」": "鳳凰資訊",
-    "TVB無線新聞": "無綫新聞台",
-    "無線新聞台": "無綫新聞台",
-    "無綫新聞台「Relay」": "無綫新聞台",
+    "TVB無線新聞": "TVB無線新聞",
+    "無線新聞台": "TVB無線新聞",
+    "無線新聞": "TVB無線新聞",
+    "無綫新聞台": "TVB無線新聞",
+    "無綫新聞": "TVB無線新聞",
+    "無綫新聞台「Relay」": "TVB無線新聞",
     "Now新聞台「Relay」": "Now新聞台",
     "NOW新聞": "Now新聞台",
     "NOW新聞台": "Now新聞台",
@@ -225,8 +228,8 @@ ORDER_KEYWORDS = [
 
 # 5. 必備的官方/穩定源
 STATIC_CHANNELS = [
-    {"name": "港台電視31 (官方)", "url": "https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/index_2052_av-b.m3u8"},
-    {"name": "港台電視32 (官方)", "url": "https://rthklive2-lh.akamaihd.net/i/rthk32_1@168450/index_2052_av-b.m3u8"}
+    {"name": "港台電視31", "url": "https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/index_2052_av-b.m3u8"},
+    {"name": "港台電視32", "url": "https://rthklive2-lh.akamaihd.net/i/rthk32_1@168450/index_2052_av-b.m3u8"}
 ]
 
 # --- 邏輯區 ---
@@ -630,6 +633,17 @@ def normalize_group(line):
     categories = group.group(1).split(";")
     return f'{line[:group.start()]}group-title="{categories[0]}"{line[group.end():]}'
 
+def strip_relay_suffix(line):
+    """移除頻道名尾嘅 「Relay」 及 （WEBVTT字幕） 後綴"""
+    if not line.startswith("#EXTINF"):
+        return line
+    head, separator, name = line.rpartition(",")
+    if not separator:
+        return line
+    for suffix in ("「Relay」", "（WEBVTT字幕）", "(WEBVTT字幕)", "WEBVTT字幕", "（字幕）", "(字幕)"):
+        name = name.replace(suffix, "")
+    return f'{head}{separator}{name.strip()}'
+
 def normalize_hk_channel_name(line):
     """香港頻道名稱統一 (只套用於 Hong Kong)"""
     if not line.startswith("#EXTINF") or 'group-title="Hong Kong"' not in line:
@@ -666,6 +680,16 @@ def traditionalize_entry_name(line):
         return line
     return f'{head}{separator}{cc.convert(name).replace("臺", "台")}'
 
+def normalize_entry_line(line):
+    """套用完整名稱正規化管線 (繁簡/去後綴/名稱統一/logo)"""
+    return apply_logo_override(
+        normalize_hk_channel_name(
+            strip_relay_suffix(
+                traditionalize_entry_name(normalize_group(line))
+            )
+        )
+    )
+
 def generate_all_m3u(hk_channels):
     print("\n🌍 正在更新全球頻道清單...", flush=True)
     try:
@@ -676,11 +700,7 @@ def generate_all_m3u(hk_channels):
         return
 
     global_lines = [
-        apply_logo_override(
-            normalize_hk_channel_name(
-                traditionalize_entry_name(normalize_group(line))
-            )
-        )
+        normalize_entry_line(line)
         for line in response.text.rstrip().splitlines()
     ]
     global_content = filter_allowed_country_entries("\n".join(global_lines))
@@ -721,6 +741,7 @@ def generate_all_m3u(hk_channels):
     if extra_entries:
         extra_content = "# Added from hk_live.m3u and Yang replay source\n"
         for entry in extra_entries:
+            entry[0] = normalize_entry_line(entry[0])
             extra_content += "\n".join(entry) + "\n"
         global_content = f"{global_lines[0]}\n{extra_content}" + "\n".join(global_lines[1:])
 

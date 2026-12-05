@@ -117,6 +117,26 @@ BLOCKED_URLS = {
     "http://php.jdshipin.com/TVOD/iptv.php?id=viutv2",
 }
 PRIORITY_GROUPS = ["Hong Kong", "China", "Taiwan", "Japan", "Korea"]
+# 同名頻道統一 logo (name -> logo URL)，套用於 Hong Kong / China / Taiwan
+LOGO_OVERRIDES = {
+    "翡翠台": "https://iptv.yang-1989.xyz/logo/翡翠台.webp",
+    "翡翠台4K": "https://iptv.yang-1989.xyz/logo/翡翠台4K.webp",
+    "明珠台": "https://iptv.yang-1989.xyz/logo/明珠台.webp",
+    "無綫新聞台": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
+    "無線新聞台": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
+    "TVB無線新聞": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
+    "有線新聞": "https://iptv.yang-1989.xyz/logo/有線新聞.webp",
+    "鳳凰中文": "https://iptv.yang-1989.xyz/logo/凤凰中文台.webp",
+    "鳳凰資訊": "https://iptv.yang-1989.xyz/logo/凤凰资讯台.webp",
+    "鳳凰香港": "https://iptv.yang-1989.xyz/logo/凤凰香港台.webp",
+    "HOY TV": "https://iptv.yang-1989.xyz/logo/HOY TV.webp",
+    "HOY 資訊台": "https://iptv.yang-1989.xyz/logo/HOY 資訊台.webp",
+    "ViuTV": "https://iptv.yang-1989.xyz/logo/ViuTV.webp",
+    "ViuTVsix": "https://iptv.yang-1989.xyz/logo/ViuTVsix.webp",
+    "TVB Plus": "https://iptv.yang-1989.xyz/logo/TVB Plus.webp",
+    "RTHK31": "https://iptv.yang-1989.xyz/logo/RTHK31.webp",
+    "RTHK32": "https://iptv.yang-1989.xyz/logo/RTHK32.webp",
+}
 
 # 2. 包含關鍵字 (必須包含這些字才抓取)
 KEYWORDS = [
@@ -520,6 +540,33 @@ def normalize_group(line):
     categories = group.group(1).split(";")
     return f'{line[:group.start()]}group-title="{categories[0]}"{line[group.end():]}'
 
+def apply_logo_override(line):
+    """同名頻道統一 logo (只套用於 Hong Kong / China / Taiwan)"""
+    if not line.startswith("#EXTINF"):
+        return line
+    if not any(f'group-title="{g}"' in line for g in ("Hong Kong", "China", "Taiwan")):
+        return line
+    name = line.rpartition(",")[2].strip()
+    logo = LOGO_OVERRIDES.get(name)
+    if not logo:
+        return line
+    line = re.sub(r'\s*(?:tvg-)?logo="[^"]*"', "", line)
+    match = re.search(r'\s*group-title="', line)
+    if match:
+        return f'{line[:match.start()]} logo="{logo}"{line[match.start():]}'
+    return line.replace("#EXTINF:-1", f'#EXTINF:-1 logo="{logo}"', 1)
+
+def traditionalize_entry_name(line):
+    """將 Hong Kong / China / Taiwan 頻道名稱轉繁體 (臺→台)"""
+    if not line.startswith("#EXTINF"):
+        return line
+    if not any(f'group-title="{g}"' in line for g in ("Hong Kong", "China", "Taiwan")):
+        return line
+    head, separator, name = line.rpartition(",")
+    if not separator:
+        return line
+    return f'{head}{separator}{cc.convert(name).replace("臺", "台")}'
+
 def generate_all_m3u(hk_channels):
     print("\n🌍 正在更新全球頻道清單...", flush=True)
     try:
@@ -530,7 +577,7 @@ def generate_all_m3u(hk_channels):
         return
 
     global_lines = [
-        normalize_group(line)
+        apply_logo_override(traditionalize_entry_name(normalize_group(line)))
         for line in response.text.rstrip().splitlines()
     ]
     global_content = filter_allowed_country_entries("\n".join(global_lines))

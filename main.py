@@ -144,7 +144,7 @@ BLOCKED_URLS = {
     "https://live.catvod.com/catvod_com.php?id=pearl_twn&token=05d8fe589f67caed6b7b614f78116089c6b230145b67baa03591e97c6647654e%3A1756452263",
     "http://cm61-10-2-143.hkcable.com.hk/live_freedirect/freehd209_h.live/chunklist_w1949275579.m3u8",
 }
-PRIORITY_GROUPS = ["Hong Kong", "macau", "China", "Taiwan", "Japan", "Korea"]
+PRIORITY_GROUPS = ["Hong Kong", "macau", "China", "Taiwan", "Japan", "Korea", "United States", "Canada"]
 # 同名頻道統一 logo (name -> logo URL)，套用於 Hong Kong / China / Taiwan
 LOGO_OVERRIDES = {
     "翡翠台": "https://iptv.yang-1989.xyz/logo/翡翠台.webp",

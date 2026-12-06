@@ -61,6 +61,19 @@ IPTV445_HK_NAME_MAP = {
     "HOY77": "HOY 資訊台",
     "HOY78": "HOY 國際財經台",
 }
+SUXUANG_SOURCE = "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"
+SUXUANG_HK_GROUP = "港澳代理"
+# suxuang 港澳代理 group 內，名稱統一 (源用簡體/別名)
+SUXUANG_HK_NAME_MAP = {
+    "翡翠台 backup": "翡翠台",
+    "RHK 31": "RTHK31",
+    "RHK 32": "RTHK32",
+    "J2": "TVB Plus",
+    "Viu6": "ViuTVsix",
+    "VIUTV1": "ViuTV",
+    "iNews新聞台": "Now新聞台",
+    "HOY資訊台": "HOY 資訊台",
+}
 ALLOWED_COUNTRIES = {"US", "CA", "UK", "GB", "HK", "CN", "TW", "JP", "KR"}
 COUNTRIES_SOURCE = "https://iptv-org.github.io/api/countries.json"
 EXCLUDED_ENTRY_TERMS = (
@@ -555,6 +568,37 @@ def get_iptv445_hong_kong_entries(existing_urls):
     print(f"🇭🇰 已加入 {len(entries)} 個 445569 香港頻道。", flush=True)
     return entries
 
+def get_suxuang_hong_kong_entries(existing_urls):
+    """由 suxuang ipv4.m3u 港澳代理 group 搬港澳台 (名稱統一)"""
+    try:
+        response = requests.get(SUXUANG_SOURCE, timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as e:
+        print(f"⚠️ 無法更新 suxuang 清單: {e}", flush=True)
+        return []
+
+    entries = []
+    for entry in get_m3u_entries(response.text):
+        group = re.search(r'group-title="([^"]*)"', entry[0])
+        if not group or group.group(1) != SUXUANG_HK_GROUP:
+            continue
+
+        name = cc.convert(entry[0].rpartition(",")[2].strip()).replace('臺', '台')
+        name = NAME_OVERRIDES.get(name, name)
+        name = SUXUANG_HK_NAME_MAP.get(name, name)
+
+        urls = [line.strip() for line in entry if line.strip().startswith("http")]
+        if not urls or any(url in existing_urls for url in urls):
+            continue
+
+        entry[0] = set_group_title(entry[0], SUXUANG_HK_GROUP)
+        entry[0] = entry[0].rpartition(",")[0] + "," + name
+        entries.append(entry)
+        existing_urls.update(urls)
+
+    print(f"🇭🇰 已加入 {len(entries)} 個 suxuang 港澳代理頻道。", flush=True)
+    return entries
+
 def fetch_and_parse():
     found_channels = []
     
@@ -754,6 +798,7 @@ def generate_all_m3u(hk_channels):
         )
     extra_entries.extend(get_iyouhun_hong_kong_entries(existing_urls))
     extra_entries.extend(get_iptv445_hong_kong_entries(existing_urls))
+    extra_entries.extend(get_suxuang_hong_kong_entries(existing_urls))
     for channel in CATVOD_HK_CHANNELS:
         if channel["url"] in existing_urls:
             continue

@@ -317,6 +317,31 @@ def check_urls(channels, workers=32):
             results[index] = future.result()
     return [ch for ch, ok in zip(channels, results) if ok]
 
+def filter_dead_urls(content, workers=32):
+    """並發檢測所有 entry 嘅 URL，剔除無回應 (非 200) 嘅頻道"""
+    lines = content.splitlines()
+    first_entry = next(
+        (index for index, line in enumerate(lines) if line.startswith("#EXTINF")),
+        len(lines),
+    )
+    header = lines[:first_entry]
+    entries = get_m3u_entries(content)
+
+    def entry_url(entry):
+        return next((l.strip() for l in entry if l.strip().startswith("http")), "")
+
+    urls = [entry_url(e) for e in entries]
+    results = [False] * len(entries)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {pool.submit(check_url, u): i for i, u in enumerate(urls) if u}
+        for future, index in future_map.items():
+            results[index] = future.result()
+
+    kept = [e for e, ok in zip(entries, results) if ok]
+    removed = len(entries) - len(kept)
+    print(f"🔗 連線檢測: 保留 {len(kept)} / 剔除 {removed} 個失效頻道。", flush=True)
+    return "\n".join(header + [line for entry in kept for line in entry])
+
 def get_sort_key(item):
     name = item["name"]
     return (0 if re.search(r'[\u4e00-\u9fff]', name) else 1, name.casefold())
@@ -870,6 +895,7 @@ def generate_all_m3u(hk_channels):
 
     global_content = global_content.replace('group-title="Taiwan Replay"', 'group-title="Taiwan"')
     global_content = filter_unwanted_entries(global_content)
+    global_content = filter_dead_urls(global_content)
     global_content = sort_m3u_entries(global_content)
 
     with open("all_live.m3u", "w", encoding="utf-8") as f:

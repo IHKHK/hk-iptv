@@ -591,7 +591,7 @@ def get_suxuang_hong_kong_entries(existing_urls):
         if not urls or any(url in existing_urls for url in urls):
             continue
 
-        entry[0] = set_group_title(entry[0], SUXUANG_HK_GROUP)
+        entry[0] = set_group_title(entry[0], "Hong Kong")
         entry[0] = entry[0].rpartition(",")[0] + "," + name
         entries.append(entry)
         existing_urls.update(urls)

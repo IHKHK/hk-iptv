@@ -748,7 +748,7 @@ def set_macau_group(line):
     if not line.startswith("#EXTINF"):
         return line
     name = line.rpartition(",")[2]
-    if name.startswith("澳門"):
+    if name.startswith("澳"):
         return set_group_title(line, "macau")
     if "咪咕" in name or "廣州" in name or "廣東" in name:
         return set_group_title(line, "China")

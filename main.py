@@ -85,7 +85,6 @@ EXCLUDED_ENTRY_TERMS = (
     "espanol",
     "español",
     "czech",
-    "有線新聞",
 )
 EXCLUDED_GROUPS = {"Shop", "Auto"}
 # 已知失效 (403/timeout) 嘅 URL，每次更新自動剔除

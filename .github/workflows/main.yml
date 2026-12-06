@@ -28,10 +28,13 @@ jobs:
     - name: Run script
       run: python main.py
 
+    - name: Run VOD script
+      run: python vod.py
+
     - name: Commit and push
       run: |
         git config --local user.email "action@github.com"
         git config --local user.name "GitHub Action"
-        git add hk_live.m3u all_live.m3u
+        git add hk_live.m3u all_live.m3u vod.json
         git commit -m "Auto-update IPTV playlists" || echo "No changes to commit"
         git push

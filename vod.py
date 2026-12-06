@@ -1,5 +1,6 @@
 import json
 import requests
+from concurrent.futures import ThreadPoolExecutor
 
 # --- 設定區 ---
 
@@ -26,6 +27,12 @@ VOD_SOURCES = [
         None,
         "multi",
     ),
+    (
+        "collection",
+        "vod_sources/multi.json",
+        None,
+        "multi",
+    ),
 ]
 
 # 輸出檔案
@@ -33,17 +40,16 @@ VOD_OUTPUT = "vod.json"
 
 # --- 邏輯區 ---
 
-def fetch_json(ref):
+def fetch_json(ref, timeout=15):
     """抓取 JSON (http 或本機)，回傳 dict 或 None"""
     try:
         if ref.startswith("http"):
-            response = requests.get(ref, timeout=60)
+            response = requests.get(ref, timeout=timeout)
             response.raise_for_status()
             return response.json()
         with open(ref, encoding="utf-8") as f:
             return json.load(f)
-    except (requests.RequestException, json.JSONDecodeError, OSError) as e:
-        print(f"❌ 載入失敗 {ref}: {e}", flush=True)
+    except (requests.RequestException, json.JSONDecodeError, OSError):
         return None
 
 def url_base(url):
@@ -71,12 +77,11 @@ def load_source(source):
         collection = fetch_json(ref)
         if not isinstance(collection, dict):
             return []
+        sub_urls = [item.get("url") for item in collection.get("urls", []) if item.get("url")]
         results = []
-        for item in collection.get("urls", []):
-            sub_url = item.get("url")
-            if not sub_url:
-                continue
-            sub_config = fetch_json(sub_url)
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            fetched = list(pool.map(fetch_json, sub_urls))
+        for sub_url, sub_config in zip(sub_urls, fetched):
             if isinstance(sub_config, dict):
                 results.append((sub_config, url_base(sub_url)))
         return results
@@ -85,10 +90,11 @@ def load_source(source):
     return [(config, base)] if isinstance(config, dict) else []
 
 def merge_configs(loaded):
-    """合併多個 (config, base)，sites/lives 串聯，top-level 取第一個"""
+    """合併多個 (config, base)，sites/lives 串聯 (按 key 去重)，top-level 取第一個"""
     merged = {}
     sites = []
     lives = []
+    seen_keys = set()
     for config, base in loaded:
         if not merged:
             for key, value in config.items():
@@ -96,7 +102,13 @@ def merge_configs(loaded):
                     continue
                 merged[key] = rewrite_entry(value, base)
         for site in config.get("sites", []):
-            sites.append(rewrite_entry(site, base))
+            site = rewrite_entry(site, base)
+            key = site.get("key")
+            if key and key in seen_keys:
+                continue
+            if key:
+                seen_keys.add(key)
+            sites.append(site)
         for life in config.get("lives", []):
             lives.append(rewrite_entry(life, base))
 

@@ -750,7 +750,7 @@ def set_macau_group(line):
     name = line.rpartition(",")[2]
     if name.startswith("澳門"):
         return set_group_title(line, "macau")
-    if "咪咕" in name:
+    if "咪咕" in name or "廣州" in name or "廣東" in name:
         return set_group_title(line, "China")
     return line
 

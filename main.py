@@ -144,7 +144,7 @@ BLOCKED_URLS = {
     "https://live.catvod.com/catvod_com.php?id=pearl_twn&token=05d8fe589f67caed6b7b614f78116089c6b230145b67baa03591e97c6647654e%3A1756452263",
     "http://cm61-10-2-143.hkcable.com.hk/live_freedirect/freehd209_h.live/chunklist_w1949275579.m3u8",
 }
-PRIORITY_GROUPS = ["Hong Kong", "China", "Taiwan", "Japan", "Korea"]
+PRIORITY_GROUPS = ["Hong Kong", "macau", "China", "Taiwan", "Japan", "Korea"]
 # 同名頻道統一 logo (name -> logo URL)，套用於 Hong Kong / China / Taiwan
 LOGO_OVERRIDES = {
     "翡翠台": "https://iptv.yang-1989.xyz/logo/翡翠台.webp",
@@ -743,12 +743,20 @@ def traditionalize_entry_name(line):
         return line
     return f'{head}{separator}{cc.convert(name).replace("臺", "台")}'
 
+def set_macau_group(line):
+    """澳門字頭頻道歸入 macau group"""
+    if line.startswith("#EXTINF") and line.rpartition(",")[2].startswith("澳門"):
+        return set_group_title(line, "macau")
+    return line
+
 def normalize_entry_line(line):
     """套用完整名稱正規化管線 (繁簡/去後綴/名稱統一/logo)"""
-    return apply_logo_override(
-        normalize_hk_channel_name(
-            strip_relay_suffix(
-                traditionalize_entry_name(normalize_group(line))
+    return set_macau_group(
+        apply_logo_override(
+            normalize_hk_channel_name(
+                strip_relay_suffix(
+                    traditionalize_entry_name(normalize_group(line))
+                )
             )
         )
     )

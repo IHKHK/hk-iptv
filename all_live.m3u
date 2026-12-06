@@ -64,19 +64,19 @@ http://cdn5.163189.xyz/163189/mztvtt
 http://cdn5.163189.xyz/163189/mzt
 #EXTINF:-1 tvg-id="明珠台" tvg-name="明珠台" logo="https://iptv.yang-1989.xyz/logo/明珠台.webp" group-title="Hong Kong",明珠台
 https://iptv.yang-1989.xyz/hk/jfvqdw.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.141/live_freedirect/freehd209_h.live/playlist.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.141:80/live_freedirect/freehd209_h.live/chunklist.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://cm61-10-2-143.hkcable.com.hk/live_freedirect/freehd209_h.live/playlist.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.140/live_freedirect/freehd209_h.live/playlist.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.140:80/live_freedirect/freehd209_h.live/chunklist_w135209556.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.141/live_freedirect/freehd209_h.live/playlist.m3u
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",有線新聞
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/有線新聞.webp" group-title="Hong Kong",HOY 有線新聞
 http://61.10.2.141/live_freedirect/hd110_h.live/playlist.m3u8
 #EXTINF:-1 tvg-name="海峡卫视" tvg-logo="https://gitee.com/suxuang/logo/raw/master/mylogo/海峡卫视.png" group-title="Hong Kong",海峽衛視
 http://r.jdshipin.com/WtYt3

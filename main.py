@@ -240,6 +240,7 @@ NAME_OVERRIDES = {
     "Now Sports 精選「Relay」": "Now Sports 精選",
     "澳視澳門「官方」": "澳視澳門",
     "澳門Macau「官方」": "澳門Macau",
+    "有線新聞": "HOY 有線新聞",
 }
 
 # 2. 包含關鍵字 (必須包含這些字才抓取)

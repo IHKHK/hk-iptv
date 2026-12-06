@@ -744,9 +744,14 @@ def traditionalize_entry_name(line):
     return f'{head}{separator}{cc.convert(name).replace("臺", "台")}'
 
 def set_macau_group(line):
-    """澳門字頭頻道歸入 macau group"""
-    if line.startswith("#EXTINF") and line.rpartition(",")[2].startswith("澳門"):
+    """澳門字頭頻道歸入 macau group；咪咕頻道歸入 China"""
+    if not line.startswith("#EXTINF"):
+        return line
+    name = line.rpartition(",")[2]
+    if name.startswith("澳門"):
         return set_group_title(line, "macau")
+    if "咪咕" in name:
+        return set_group_title(line, "China")
     return line
 
 def normalize_entry_line(line):

@@ -1,21 +1,30 @@
 import json
-import os
 import requests
 
 # --- 設定區 ---
 
-# 上游 VOD 配置來源 (TVBox 格式)
-# 每個來源: (名稱, 來源 URL 或本機路徑, 相對路徑 base URL)
+# 來源類型:
+#   "config" — 直接有 sites 陣列嘅 TVBox 配置
+#   "multi"  — 只有 urls 陣列嘅配置合集 (逐個 fetch 子配置)
+# 每個來源: (名稱, 來源 URL 或本機路徑, 相對路徑 base URL, 類型)
 VOD_SOURCES = [
     (
         "guoting",
         "https://framagit.org/guoting/bh/-/raw/main/api.json?ref_type=heads",
         "https://framagit.org/guoting/bh/-/raw/main/",
+        "config",
     ),
     (
         "duo",
         "duo/duo.json",
         "https://raw.githubusercontent.com/IHKHK/hk-iptv/main/duo/",
+        "config",
+    ),
+    (
+        "noimank",
+        "https://gitlab.com/noimank/tvbox/-/raw/main/tvboxmuti.json",
+        None,
+        "multi",
     ),
 ]
 
@@ -24,10 +33,8 @@ VOD_OUTPUT = "vod.json"
 
 # --- 邏輯區 ---
 
-def load_source(source):
-    """載入單一來源，回傳 config dict 或 None"""
-    name, ref, base = source
-    print(f"📥 正在載入 {name}: {ref}", flush=True)
+def fetch_json(ref):
+    """抓取 JSON (http 或本機)，回傳 dict 或 None"""
     try:
         if ref.startswith("http"):
             response = requests.get(ref, timeout=60)
@@ -36,31 +43,53 @@ def load_source(source):
         with open(ref, encoding="utf-8") as f:
             return json.load(f)
     except (requests.RequestException, json.JSONDecodeError, OSError) as e:
-        print(f"❌ {name} 載入失敗: {e}", flush=True)
+        print(f"❌ 載入失敗 {ref}: {e}", flush=True)
         return None
 
+def url_base(url):
+    """由 URL 推斷相對路徑 base (到最後一個 /)"""
+    return url.rsplit("/", 1)[0] + "/"
+
 def rewrite_relative(value, base):
-    """把 ./開頭嘅相對路徑改寫成絕對 URL (保留 ;md5;... 等後綴)"""
     if isinstance(value, str) and value.startswith("./"):
         return base + value[2:]
     return value
 
 def rewrite_entry(entry, base):
-    """遞迴改寫 entry 內所有 ./ 相對路徑"""
     if isinstance(entry, dict):
         return {k: rewrite_entry(v, base) for k, v in entry.items()}
     if isinstance(entry, list):
         return [rewrite_entry(v, base) for v in entry]
     return rewrite_relative(entry, base)
 
-def merge_configs(configs):
-    """合併多個 config，sites/lives 串聯，其他欄位取第一個"""
+def load_source(source):
+    """載入來源，回傳 [(config, base), ...]"""
+    name, ref, base, kind = source
+    print(f"📥 正在載入 {name}: {ref}", flush=True)
+
+    if kind == "multi":
+        collection = fetch_json(ref)
+        if not isinstance(collection, dict):
+            return []
+        results = []
+        for item in collection.get("urls", []):
+            sub_url = item.get("url")
+            if not sub_url:
+                continue
+            sub_config = fetch_json(sub_url)
+            if isinstance(sub_config, dict):
+                results.append((sub_config, url_base(sub_url)))
+        return results
+
+    config = fetch_json(ref)
+    return [(config, base)] if isinstance(config, dict) else []
+
+def merge_configs(loaded):
+    """合併多個 (config, base)，sites/lives 串聯，top-level 取第一個"""
     merged = {}
     sites = []
     lives = []
-    for config, (_, _, base) in configs:
-        if not isinstance(config, dict):
-            continue
+    for config, base in loaded:
         if not merged:
             for key, value in config.items():
                 if key in ("sites", "lives"):
@@ -84,9 +113,7 @@ def write_vod_json(config):
 if __name__ == "__main__":
     loaded = []
     for source in VOD_SOURCES:
-        config = load_source(source)
-        if config is not None:
-            loaded.append((config, source))
+        loaded.extend(load_source(source))
 
     if not loaded:
         print("❌ 沒有任何來源載入成功。", flush=True)
@@ -96,6 +123,6 @@ if __name__ == "__main__":
     write_vod_json(merged)
     print(
         f"🎉 完成！共 {len(merged.get('sites', []))} 個 VOD 站點"
-        f"（{len(loaded)} 個來源合併）。",
+        f"（{len(loaded)} 個子配置合併）。",
         flush=True,
     )

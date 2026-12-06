@@ -232,6 +232,23 @@ STATIC_CHANNELS = [
     {"name": "港台電視32", "url": "https://rthklive2-lh.akamaihd.net/i/rthk32_1@168450/index_2052_av-b.m3u8"}
 ]
 
+# 6. catvod 香港頻道 (名稱已統一)
+CATVOD_HK_CHANNELS = [
+    {"name": "翡翠台", "url": "https://live.catvod.com/catvod_com.php?id=jade_twn&token=e960bb618ea13130f68a84fac9f5584730243dd87530ef8a784e37ca7787556f%3A1756452263"},
+    {"name": "翡翠台", "url": "https://live.catvod.com/catvod_com.php?id=Jade_xue&token=66c3b3b629239f5493a8171c01696aa93b548da5225aac09547018d1a3261052%3A1756452263"},
+    {"name": "Now新聞台", "url": "https://live.catvod.com/catvod_com.php?id=inews_twn&token=50f0a210fbbd9e81d8bbefb59e40784227e2e34222381983f3fa9ce4e9175641%3A1756452263"},
+    {"name": "TVB Plus", "url": "https://live.catvod.com/catvod_com.php?id=j2_twn&token=a57bd05a43adb4b8e00a2c1665cbadf1e1f98089020116a8da1c01206a78874a%3A1756452263"},
+    {"name": "明珠台", "url": "https://live.catvod.com/catvod_com.php?id=pearl_twn&token=05d8fe589f67caed6b7b614f78116089c6b230145b67baa03591e97c6647654e%3A1756452263"},
+    {"name": "鳳凰香港", "url": "https://live.catvod.com/catvod_com.php?id=hkphoenix_twn&token=46490ebd3bd0fde1e9614f9b1ea9666fe8422c8716f328efac87347e69e74474%3A1756452263"},
+    {"name": "HOY 資訊台", "url": "https://live.catvod.com/catvod_com.php?id=hoycaijing_twn&token=f680bca24d2341758f93155f999108511fb0640c9a63da71c4dc1519f880f082%3A1756452263"},
+    {"name": "RTHK31", "url": "https://live.catvod.com/catvod_com.php?id=rhk31_twn&token=137796001d5980c888362ca3457fc9f554ea1cf2da19922704954a566443c3e2%3A1756452263"},
+    {"name": "ViuTV", "url": "https://live.catvod.com/catvod_com.php?id=viu1_twn&token=d04f1656e3f70080a3f464f287f3f78d889878612de2a305b71d23904fa65981%3A1756452263"},
+    {"name": "RTHK32", "url": "https://live.catvod.com/catvod_com.php?id=rhk32_twn&token=813d63cf8fbda9a8d39c0c0ea7e2fb7c99d553ad041e56433f3e75dbca9303da%3A1756452263"},
+    {"name": "鳳凰衛視", "url": "https://live.catvod.com/catvod_com.php?id=phoenixtv_hd&token=2d57a281d2dea31f6f73dd9b32a8fcabd22a9b073a911f0ef8e492b19c347910%3A1756452263"},
+    {"name": "鳳凰資訊", "url": "https://live.catvod.com/catvod_com.php?id=phoenixinfo_hd&token=161525b90a13ba0397a5ced85887098c862bbe2e2f77abf9094485cf00860d14%3A1756452263"},
+    {"name": "ViuTVsix", "url": "https://live.catvod.com/catvod_com.php?id=viusix_twn&token=9379609b527f050614eb8a162c347dd9eea20b2c495a89bb596d556014af58dc%3A1756452263"},
+]
+
 # --- 邏輯區 ---
 
 def check_url(url):
@@ -737,6 +754,14 @@ def generate_all_m3u(hk_channels):
         )
     extra_entries.extend(get_iyouhun_hong_kong_entries(existing_urls))
     extra_entries.extend(get_iptv445_hong_kong_entries(existing_urls))
+    for channel in CATVOD_HK_CHANNELS:
+        if channel["url"] in existing_urls:
+            continue
+        extra_entries.append([
+            f'#EXTINF:-1 group-title="Hong Kong",{channel["name"]}',
+            channel["url"],
+        ])
+        existing_urls.add(channel["url"])
 
     if extra_entries:
         extra_content = "# Added from hk_live.m3u and Yang replay source\n"

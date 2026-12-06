@@ -369,9 +369,10 @@ def sort_m3u_entries(content):
         group = re.search(r'group-title="([^"]*)"', entry[0])
         group_name = group.group(1) if group else ""
         try:
-            group_order = (0, PRIORITY_GROUPS.index(group_name))
+            group_order = (0, PRIORITY_GROUPS.index(group_name), 0)
         except ValueError:
-            group_order = (1, group_name.casefold())
+            chinese_first = 0 if re.search(r'[\u4e00-\u9fff]', group_name) else 1
+            group_order = (1, chinese_first, group_name.casefold())
         return (*group_order, get_sort_key({"name": entry[0].split(",", 1)[-1]}))
 
     entries.sort(key=entry_sort_key)

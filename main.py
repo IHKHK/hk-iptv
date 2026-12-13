@@ -824,6 +824,8 @@ def get_merged_hk_entries(existing_urls):
 
     candidates = []
     seen_paths = set()
+    per_channel = {}
+    max_per_channel = 4
     for label, text in fetched:
         if not text:
             continue
@@ -834,6 +836,8 @@ def get_merged_hk_entries(existing_urls):
             source_name = entry[0].rpartition(",")[2].strip()
             target = _match_hk_channel(source_name, target_map, alias_map)
             if not target:
+                continue
+            if per_channel.get(target, 0) >= max_per_channel:
                 continue
             url = next((l.strip() for l in entry[1:] if l.strip().startswith("http")), "")
             if not url:
@@ -848,6 +852,7 @@ def get_merged_hk_entries(existing_urls):
             existing_urls.add(url)
             seen_paths.add(dedupe_key)
             candidates.append({"name": target, "url": url})
+            per_channel[target] = per_channel.get(target, 0) + 1
             matched += 1
         print(f"🇭🇰 {label}: 匹配 {matched} 條已有香港頻道", flush=True)
 

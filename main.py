@@ -57,9 +57,9 @@ IPTV445_HK_NAME_MAP = {
     "TVB星河": "TVB星河",
     "RTHK31": "RTHK31",
     "RTHK32": "RTHK32",
-    "HOY76": "HOY TV",
-    "HOY77": "HOY 資訊台",
-    "HOY78": "HOY 國際財經台",
+    "HOY76": "HOY 國際財經台",
+    "HOY77": "HOY TV",
+    "HOY78": "HOY 資訊台",
 }
 SUXUANG_SOURCE = "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"
 SUXUANG_HK_GROUP = "港澳代理"
@@ -106,7 +106,6 @@ HK_MERGE_ALIASES = {
     "HOY TV": ["HOY TV", "HOYTV", "HOY 77", "HOY77", "HOY77台"],
     "HOY 資訊台": ["HOY 資訊台", "HOY資訊台", "HOY 78", "HOY78", "HOY infotainment"],
     "HOY 國際財經台": ["HOY 國際財經台", "HOY國際財經台", "HOY 76", "HOY76", "HOY 財經資訊台"],
-    "HOY 有線新聞": ["HOY 有線新聞", "HOY有線新聞", "有線新聞", "有线新闻", "i-CABLE 新聞", "有線新聞台"],
     "RTHK31": ["RTHK31", "RTHK 31", "港台電視31", "港台电视31", "港台31", "RTHK-31"],
     "RTHK32": ["RTHK32", "RTHK 32", "港台電視32", "港台电视32", "港台32", "RTHK-32"],
     "ViuTV": ["ViuTV", "ViuTV1", "VIUTV1", "ViuTV 1", "ViuTV99"],
@@ -151,6 +150,8 @@ EXCLUDED_ENTRY_TERMS = (
     "czech",
 )
 EXCLUDED_GROUPS = {"Shop", "Auto"}
+# 完全移除嘅頻道（已無內容/停播）
+EXCLUDED_CHANNEL_TERMS = ("有線新聞", "有线新闻")
 # 已知失效 (403/timeout) 嘅 URL，每次更新自動剔除
 BLOCKED_URLS = {
     "https://hoytv-live-stream.hoy.tv/ch77/index-fhd.m3u8",
@@ -254,7 +255,6 @@ LOGO_OVERRIDES = {
     "無綫新聞台": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
     "無線新聞台": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
     "TVB無線新聞": "https://iptv.yang-1989.xyz/logo/無綫新聞台.webp",
-    "有線新聞": "https://iptv.yang-1989.xyz/logo/有線新聞.webp",
     "鳳凰中文": "https://iptv.yang-1989.xyz/logo/凤凰中文台.webp",
     "鳳凰資訊": "https://iptv.yang-1989.xyz/logo/凤凰资讯台.webp",
     "鳳凰香港": "https://iptv.yang-1989.xyz/logo/凤凰香港台.webp",
@@ -310,7 +310,6 @@ NAME_OVERRIDES = {
     "Now Sports 精選「Relay」": "Now Sports 精選",
     "澳視澳門「官方」": "澳視澳門",
     "澳門Macau「官方」": "澳門Macau",
-    "有線新聞": "HOY 有線新聞",
 }
 
 # 2. 包含關鍵字 (必須包含這些字才抓取)
@@ -330,6 +329,7 @@ BLOCK_KEYWORDS = [
     # 來自你的日誌分析 (大陸/澳門台)
     "浙江", "杭州", "西湖", "廣東", "珠江", "大灣區", # 排除 "杭州西湖明珠"
     "澳門", "Macau", "有線 CH", "互動新聞",           # 排除澳門有線
+    "有線新聞", "有线新闻",                          # 已無內容，完全移除
     "CCTV", "CGTN", "鳳凰", "凤凰", "華麗", "星河", "延时", "測試", "iHOY", "福建"
 ]
 
@@ -525,6 +525,8 @@ def filter_unwanted_entries(content):
         if group and group.group(1) in EXCLUDED_GROUPS:
             continue
         if any(term in metadata for term in EXCLUDED_ENTRY_TERMS):
+            continue
+        if any(term in metadata for term in EXCLUDED_CHANNEL_TERMS):
             continue
         urls = {line.strip() for line in entry if line.strip().startswith("http")}
         if urls & BLOCKED_URLS:
@@ -748,6 +750,8 @@ def _match_hk_channel(name, target_map, alias_map):
     norm = _hk_norm_name(name)
     target = target_map.get(norm) or alias_map.get(norm)
     if target:
+        if target not in target_map.values():
+            return None  # 只併入 all_live 已存在嘅頻道
         if "4k" in norm and f"{target}4K" in target_map.values():
             return f"{target}4K"
         return target
@@ -755,6 +759,8 @@ def _match_hk_channel(name, target_map, alias_map):
     if base != norm:
         target = target_map.get(base) or alias_map.get(base)
         if target:
+            if target not in target_map.values():
+                return None
             if "4k" in norm and f"{target}4K" in target_map.values():
                 return f"{target}4K"
             return target

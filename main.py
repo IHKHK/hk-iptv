@@ -238,6 +238,12 @@ BLOCKED_URLS = {
     "http://r.jdshipin.com/yDoTN",
     "https://cdn11.163189.xyz/163189/hoy76",
     "https://rthklive1-lh.akamaihd.net/i/rthk31_1@167495/index_2052_av-b.m3u8",
+    "http://cdn.163189.xyz/live/hoy/stream.m3u8",
+    "http://cdn.163189.xyz/163189/now",
+    "http://cdn6.163189.xyz/163189/fct4k",
+    "http://iptv.4666888.xyz/iptv2A.php?id=29",
+    "http://iptv.4666888.xyz/iptv2A.php?id=30",
+    "http://iptv.4666888.xyz/iptv2A.php?id=31",
 }
 PRIORITY_GROUPS = ["Hong Kong", "macau", "China", "Taiwan", "Japan", "Korea", "United States", "Canada"]
 # 同名頻道統一 logo (name -> logo URL)，套用於 Hong Kong / China / Taiwan

@@ -74,6 +74,70 @@ SUXUANG_HK_NAME_MAP = {
     "iNews新聞台": "Now新聞台",
     "HOY資訊台": "HOY 資訊台",
 }
+
+# 額外合併來源：只併入 all_live 已存在嘅香港頻道 (唔會新增頻道)
+HK_MERGE_SOURCES = [
+    ("YanG-1989", "https://tv.iill.top/m3u/Gather"),
+    ("vbskycn-ipv6", "https://live.zbds.org/tv/iptv6.m3u"),
+    ("vbskycn-ipv4", "https://live.zbds.org/tv/iptv4.m3u"),
+    ("Guovin-ipv6", "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u"),
+    ("Guovin-ipv4", "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u"),
+    ("IPTV直播源", "http://82.156.243.185:54321/other.m3u"),
+    ("fanmingming-ipv6", "https://live.fanmingming.cn/tv/m3u/ipv6.m3u"),
+    ("YueChan", "https://raw.githubusercontent.com/YueChan/Live/refs/heads/main/IPTV.m3u"),
+    ("Kimentanm", "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"),
+    ("BurningC4", "https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u"),
+    ("zwc456baby", "https://raw.githubusercontent.com/zwc456baby/iptv_alive/refs/heads/master/live.m3u"),
+    ("ChinaIPTV", "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8"),
+    ("myIPTV-ipv4", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u"),
+    ("myIPTV-ipv6", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u"),
+    ("iptv-sources-fmml6", "https://m3u.ibert.me/fmml_ipv6.m3u"),
+]
+
+# 來源頻道名 → all_live 香港頻道名 (統一改名用)
+HK_MERGE_ALIASES = {
+    "翡翠台": ["翡翠台", "無綫翡翠台", "无线翡翠台", "TVB翡翠台", "Jade", "TVB Jade", "翡翠台 backup"],
+    "明珠台": ["明珠台", "無綫明珠台", "无线明珠台", "TVB明珠台", "Pearl", "TVB Pearl"],
+    "TVB Plus": ["TVB Plus", "TVBPlus", "TVB+", "J2", "無綫J2", "无线J2", "TVB J2"],
+    "TVB無線新聞": ["TVB無線新聞", "無線新聞", "無綫新聞", "無線新聞台", "無綫新聞台", "TVB新聞", "TVB新聞台", "TVB News"],
+    "TVB星河": ["TVB星河", "星河", "TVB星河頻道", "無線星河", "無綫星河"],
+    "翡翠台4K": ["翡翠台4K", "翡翠台 4K", "TVB翡翠台 4K"],
+    "翡翠劇集台": ["翡翠劇集台", "TVB翡翠劇集台"],
+    "HOY TV": ["HOY TV", "HOYTV", "HOY 77", "HOY77", "HOY77台"],
+    "HOY 資訊台": ["HOY 資訊台", "HOY資訊台", "HOY 78", "HOY78", "HOY infotainment"],
+    "HOY 國際財經台": ["HOY 國際財經台", "HOY國際財經台", "HOY 76", "HOY76", "HOY 財經資訊台"],
+    "HOY 有線新聞": ["HOY 有線新聞", "HOY有線新聞", "有線新聞", "有线新闻", "i-CABLE 新聞", "有線新聞台"],
+    "RTHK31": ["RTHK31", "RTHK 31", "港台電視31", "港台电视31", "港台31", "RTHK-31"],
+    "RTHK32": ["RTHK32", "RTHK 32", "港台電視32", "港台电视32", "港台32", "RTHK-32"],
+    "ViuTV": ["ViuTV", "ViuTV1", "VIUTV1", "ViuTV 1", "ViuTV99"],
+    "ViuTVsix": ["ViuTVsix", "ViuTV six", "ViuTV6", "Viu6", "ViuTV96"],
+    "Now新聞台": ["Now新聞台", "Now新聞", "NOW新聞", "NOW新聞台", "Now News", "iNews", "iNews新聞台", "NOW NEWS"],
+    "Now直播台": ["Now直播台", "Now直播", "NOW直播台"],
+    "Now財經台": ["Now財經台", "Now財經", "NOW財經台", "Now Business News"],
+    "Now Sports 精選": ["Now Sports 精選", "Now Sports", "Now Sports精選"],
+    "鳳凰中文": ["鳳凰中文", "鳳凰衛視中文台", "鳳凰衛視中文", "Phoenix Chinese"],
+    "鳳凰資訊": ["鳳凰資訊", "鳳凰衛視資訊台", "鳳凰衛視資訊", "Phoenix InfoNews"],
+    "鳳凰香港": ["鳳凰香港", "鳳凰衛視香港台", "Phoenix Hong Kong"],
+    "鳳凰衛視": ["鳳凰衛視"],
+    "澳視澳門": ["澳視澳門", "澳門澳視", "TDM 澳門", "澳視澳門台"],
+    "澳視葡文「官方」": ["澳視葡文", "TDM 葡文"],
+    "澳視衛星": ["澳視衛星", "TDM 衛星"],
+    "廣東珠江": ["廣東珠江", "珠江台", "廣東珠江台"],
+    "廣東體育": ["廣東體育", "廣東體育台"],
+    "廣州綜合": ["廣州綜合", "廣州綜合頻道"],
+    "海峽衛視": ["海峽衛視"],
+    "南國都市": ["南國都市"],
+    "環球電視": ["環球電視"],
+    "美亞電影台": ["美亞電影台", "美亞電影"],
+    "千禧經典": ["千禧經典"],
+    "香港佛陀": ["香港佛陀"],
+    "咪咕視頻4K": ["咪咕視頻4K", "咪咕视频4K"],
+    "Love Nature 4K": ["Love Nature 4K", "Love Nature4K", "Love Nature"],
+    "PopC": ["PopC"],
+    "AM864": ["AM864", "AM 864"],
+    "雷霆881": ["雷霆881"],
+    "叱咤903": ["叱咤903", "叱吒903"],
+}
 ALLOWED_COUNTRIES = {"US", "CA", "UK", "GB", "HK", "CN", "TW", "JP", "KR"}
 COUNTRIES_SOURCE = "https://iptv-org.github.io/api/countries.json"
 EXCLUDED_ENTRY_TERMS = (
@@ -659,6 +723,146 @@ def get_suxuang_hong_kong_entries(existing_urls):
     print(f"🇭🇰 已加入 {len(entries)} 個 suxuang 港澳代理頻道。", flush=True)
     return entries
 
+def _hk_norm_name(name):
+    """頻道名正規化：繁簡統一、去括號/空格/連字符"""
+    name = cc.convert(name.strip()).replace("臺", "台")
+    name = re.sub(r"[（(][^）)]*[）)]", "", name)
+    name = name.replace("「", "").replace("」", "").replace(" ", "").replace("-", "")
+    return name.lower()
+
+def _build_hk_alias_map():
+    alias_map = {}
+    for target, aliases in HK_MERGE_ALIASES.items():
+        for alias in aliases:
+            alias_map[_hk_norm_name(alias)] = target
+    return alias_map
+
+def _match_hk_channel(name, target_map, alias_map):
+    """回傳 all_live 內對應嘅統一頻道名，無對應則 None"""
+    norm = _hk_norm_name(name)
+    target = target_map.get(norm) or alias_map.get(norm)
+    if target:
+        if "4k" in norm and f"{target}4K" in target_map.values():
+            return f"{target}4K"
+        return target
+    base = re.sub(r"(高清|超清|标清|標準|fhd|hd|4k)$", "", norm, flags=re.I)
+    if base != norm:
+        target = target_map.get(base) or alias_map.get(base)
+        if target:
+            if "4k" in norm and f"{target}4K" in target_map.values():
+                return f"{target}4K"
+            return target
+    return None
+
+def check_live_url(url):
+    """HK 合併專用連線檢測：要 200/206 且非 HTML 錯誤頁"""
+    try:
+        response = requests.get(
+            url, timeout=(5, 10), stream=True,
+            headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"},
+        )
+        if response.status_code not in (200, 206):
+            return False
+        ctype = response.headers.get("content-type", "").lower()
+        chunk = next(response.iter_content(2048), b"")
+        response.close()
+        if "text/html" in ctype or b"<html" in chunk[:512].lower():
+            return False
+        return True
+    except Exception:
+        return False
+
+def check_live_urls(channels, workers=32):
+    if not channels:
+        return []
+    results = [False] * len(channels)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        future_map = {
+            pool.submit(check_live_url, ch["url"]): index
+            for index, ch in enumerate(channels)
+        }
+        for future, index in future_map.items():
+            results[index] = future.result()
+    return [ch for ch, ok in zip(channels, results) if ok]
+
+def get_existing_hk_names(path="all_live.m3u"):
+    """讀現有 all_live 香港 group 頻道名 (即「已有頻道」白名單)"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+    except FileNotFoundError:
+        return set()
+    names = set()
+    for entry in get_m3u_entries(content):
+        if 'group-title="Hong Kong"' in entry[0]:
+            names.add(entry[0].rpartition(",")[2].strip())
+    return names
+
+def get_merged_hk_entries(existing_urls):
+    """由 HK_MERGE_SOURCES 併入 all_live 已有嘅香港頻道 (改名 + 去重 + 連線檢測)"""
+    target_names = get_existing_hk_names()
+    if not target_names:
+        print("⚠️ 找不到 all_live 香港頻道白名單，略過額外合併。", flush=True)
+        return []
+
+    target_map = {_hk_norm_name(name): name for name in target_names}
+    target_values = set(target_map.values())
+    alias_map = _build_hk_alias_map()
+
+    def fetch_source(item):
+        label, url = item
+        try:
+            response = requests.get(url, timeout=60)
+            response.raise_for_status()
+            return label, response.text
+        except requests.RequestException as e:
+            print(f"⚠️ 無法讀取 {label}: {str(e)[:80]}", flush=True)
+            return label, None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        fetched = list(pool.map(fetch_source, HK_MERGE_SOURCES))
+
+    candidates = []
+    seen_paths = set()
+    for label, text in fetched:
+        if not text:
+            continue
+        matched = 0
+        for entry in get_m3u_entries(text):
+            if not entry or not entry[0].startswith("#EXTINF"):
+                continue
+            source_name = entry[0].rpartition(",")[2].strip()
+            target = _match_hk_channel(source_name, target_map, alias_map)
+            if not target:
+                continue
+            url = next((l.strip() for l in entry[1:] if l.strip().startswith("http")), "")
+            if not url:
+                continue
+            if "4k" in _hk_norm_name(source_name) and f"{target}4K" in target_values:
+                target = f"{target}4K"
+            # 去重：URL 完全相同 或 同頻道同路徑 (只差 token/query)
+            url_path = url.split("?", 1)[0]
+            dedupe_key = (target, url_path)
+            if url in existing_urls or dedupe_key in seen_paths:
+                continue
+            existing_urls.add(url)
+            seen_paths.add(dedupe_key)
+            candidates.append({"name": target, "url": url})
+            matched += 1
+        print(f"🇭🇰 {label}: 匹配 {matched} 條已有香港頻道", flush=True)
+
+    alive = check_live_urls(candidates)
+    removed = len(candidates) - len(alive)
+    print(f"🔗 額外合併連線檢測: 保留 {len(alive)} / 剔除 {removed} 條失效", flush=True)
+
+    entries = []
+    for channel in alive:
+        entries.append([
+            f'#EXTINF:-1 group-title="Hong Kong",{channel["name"]}',
+            channel["url"],
+        ])
+    return entries
+
 def fetch_and_parse():
     found_channels = []
     
@@ -872,6 +1076,8 @@ def generate_all_m3u(hk_channels):
     extra_entries.extend(get_iyouhun_hong_kong_entries(existing_urls))
     extra_entries.extend(get_iptv445_hong_kong_entries(existing_urls))
     extra_entries.extend(get_suxuang_hong_kong_entries(existing_urls))
+    merged_hk_entries = get_merged_hk_entries(existing_urls)
+    extra_entries.extend(merged_hk_entries)
     for channel in CATVOD_HK_CHANNELS:
         if channel["url"] in existing_urls:
             continue
@@ -887,6 +1093,10 @@ def generate_all_m3u(hk_channels):
             entry[0] = normalize_entry_line(entry[0])
             extra_content += "\n".join(entry) + "\n"
         global_content = f"{global_lines[0]}\n{extra_content}" + "\n".join(global_lines[1:])
+
+    # 合併返嚟嘅香港頻道一律留喺 Hong Kong group (避免被歸入 macau)
+    for entry in merged_hk_entries:
+        global_content = set_group_for_url(global_content, entry[1], "Hong Kong")
 
     for url in existing_japan_urls:
         global_content = set_group_for_url(global_content, url, "Japan")

@@ -1,5 +1,6 @@
 import requests
 import re
+import os
 import datetime
 from concurrent.futures import ThreadPoolExecutor
 from opencc import OpenCC
@@ -148,6 +149,7 @@ EXCLUDED_ENTRY_TERMS = (
     "espanol",
     "español",
     "czech",
+    "geo-blocked",
 )
 EXCLUDED_GROUPS = {"Shop", "Auto"}
 # 完全移除嘅頻道（已無內容/停播）
@@ -388,8 +390,12 @@ def check_urls(channels, workers=32):
             results[index] = future.result()
     return [ch for ch, ok in zip(channels, results) if ok]
 
-def filter_dead_urls(content, workers=32):
-    """並發檢測所有 entry 嘅 URL，剔除無回應 (非 200) 嘅頻道"""
+def filter_dead_urls(content, workers=32, skip_groups=("Hong Kong",)):
+    """並發檢測所有 entry 嘅 URL，剔除無回應 (非 200) 嘅頻道。
+
+    skip_groups 內嘅頻道（預設香港）唔做檢測：GitHub runner 在海外，
+    香港/geo 源經常 timeout 而被誤刪。
+    """
     lines = content.splitlines()
     first_entry = next(
         (index for index, line in enumerate(lines) if line.startswith("#EXTINF")),
@@ -402,15 +408,32 @@ def filter_dead_urls(content, workers=32):
         return next((l.strip() for l in entry if l.strip().startswith("http")), "")
 
     urls = [entry_url(e) for e in entries]
-    results = [False] * len(entries)
+    results = [True] * len(entries)
+    to_check = []
+    no_url = 0
+    for index, entry in enumerate(entries):
+        group = re.search(r'group-title="([^"]*)"', entry[0])
+        if group and group.group(1) in skip_groups:
+            continue
+        if not urls[index]:
+            results[index] = False
+            no_url += 1
+            continue
+        to_check.append(index)
+
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {pool.submit(check_url, u): i for i, u in enumerate(urls) if u}
+        future_map = {pool.submit(check_url, urls[i]): i for i in to_check}
         for future, index in future_map.items():
             results[index] = future.result()
 
     kept = [e for e, ok in zip(entries, results) if ok]
     removed = len(entries) - len(kept)
-    print(f"🔗 連線檢測: 保留 {len(kept)} / 剔除 {removed} 個失效頻道。", flush=True)
+    exempt = len(entries) - len(to_check) - no_url
+    print(
+        f"🔗 連線檢測: 保留 {len(kept)} / 剔除 {removed} 個失效頻道"
+        f"（豁免 {exempt} 個香港頻道，唔受海外 runner 影響）。",
+        flush=True,
+    )
     return "\n".join(header + [line for entry in kept for line in entry])
 
 def get_sort_key(item):
@@ -797,18 +820,41 @@ def check_live_urls(channels, workers=32):
             results[index] = future.result()
     return [ch for ch, ok in zip(channels, results) if ok]
 
+HK_STATIC_FILE = "hk_static.m3u"
+
 def get_existing_hk_names(path="all_live.m3u"):
     """讀現有 all_live 香港 group 頻道名 (即「已有頻道」白名單)"""
+    names = set()
+    for file_path in (path, HK_STATIC_FILE):
+        try:
+            with open(file_path, encoding="utf-8") as f:
+                content = f.read()
+        except FileNotFoundError:
+            continue
+        for entry in get_m3u_entries(content):
+            if 'group-title="Hong Kong"' in entry[0]:
+                names.add(entry[0].rpartition(",")[2].strip())
+    return names
+
+def get_static_hk_entries(existing_urls):
+    """載入 repo 內已驗證嘅香港頻道，避免海外 runner 連線檢測誤刪"""
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(HK_STATIC_FILE, encoding="utf-8") as f:
             content = f.read()
     except FileNotFoundError:
-        return set()
-    names = set()
+        return []
+
+    entries = []
     for entry in get_m3u_entries(content):
-        if 'group-title="Hong Kong"' in entry[0]:
-            names.add(entry[0].rpartition(",")[2].strip())
-    return names
+        urls = [line.strip() for line in entry if line.strip().startswith("http")]
+        if not urls or any(url in existing_urls for url in urls):
+            continue
+        entry[0] = set_group_title(entry[0], "Hong Kong")
+        entries.append(entry)
+        existing_urls.update(urls)
+
+    print(f"📌 已載入 {len(entries)} 個固定香港頻道。", flush=True)
+    return entries
 
 def get_merged_hk_entries(existing_urls):
     """由 HK_MERGE_SOURCES 併入 all_live 已有嘅香港頻道 (改名 + 去重 + 連線檢測)"""
@@ -943,8 +989,8 @@ def generate_m3u(channels):
     for static in STATIC_CHANNELS:
         final_list.append(static)
         
-    # 2. 檢測網路源 (並發)
-    valid_channels = check_urls(channels)
+    # 2. 檢測網路源 (並發；用較長 timeout + 拒絕 HTML 錯誤頁)
+    valid_channels = check_live_urls(channels)
     final_list.extend(valid_channels)
     print(f"🟢 有效 {len(valid_channels)} / 🔴 失效 {total - len(valid_channels)}", flush=True)
 
@@ -1095,6 +1141,7 @@ def generate_all_m3u(hk_channels):
     extra_entries.extend(get_suxuang_hong_kong_entries(existing_urls))
     merged_hk_entries = get_merged_hk_entries(existing_urls)
     extra_entries.extend(merged_hk_entries)
+    extra_entries.extend(get_static_hk_entries(existing_urls))
     for channel in CATVOD_HK_CHANNELS:
         if channel["url"] in existing_urls:
             continue

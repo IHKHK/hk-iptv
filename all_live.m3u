@@ -182,6 +182,8 @@ https://cdn5.163189.xyz/live/rthk31/stream.m3u8
 http://cdn5.163189.xyz/163189/rthk31
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK31.webp" group-title="Hong Kong",RTHK31
 https://live.catvod.com/catvod_com.php?id=rhk31_twn&token=137796001d5980c888362ca3457fc9f554ea1cf2da19922704954a566443c3e2%3A1756452263
+#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK31.webp" group-title="Hong Kong",RTHK31
+http://rthklive1-lh.akamaihd.net:80/i/rthk31_1@167495/index_5400_av-p.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK32.webp" group-title="Hong Kong",RTHK32
 https://cdn5.163189.xyz/live/rthk32/stream.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK32.webp" group-title="Hong Kong",RTHK32

@@ -94,6 +94,7 @@ HK_MERGE_SOURCES = [
     ("myIPTV-ipv6", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u"),
     ("iptv-sources-fmml6", "https://m3u.ibert.me/fmml_ipv6.m3u"),
     ("hacks-HK", "https://live.hacks.tools/tv/ipv4/categories/hong_kong.m3u"),
+    ("20210730-IPTV", "https://raw.githubusercontent.com/IHKHK/hk-iptv/main/hk_sources/20210730-IPTV.m3u"),
 ]
 
 # 來源頻道名 → all_live 香港頻道名 (統一改名用)
@@ -105,7 +106,7 @@ HK_MERGE_ALIASES = {
     "TVB星河": ["TVB星河", "星河", "TVB星河頻道", "無線星河", "無綫星河"],
     "翡翠台4K": ["翡翠台4K", "翡翠台 4K", "TVB翡翠台 4K"],
     "翡翠劇集台": ["翡翠劇集台", "TVB翡翠劇集台"],
-    "HOY TV": ["HOY TV", "HOYTV", "HOY 77", "HOY77", "HOY77台"],
+    "HOY TV": ["HOY TV", "HOYTV", "HOY 77", "HOY77", "HOY77台", "香港開電視", "香港开电视"],
     "HOY 資訊台": ["HOY 資訊台", "HOY資訊台", "HOY 78", "HOY78", "HOY infotainment"],
     "HOY 國際財經台": ["HOY 國際財經台", "HOY國際財經台", "HOY 76", "HOY76", "HOY 財經資訊台"],
     "RTHK31": ["RTHK31", "RTHK 31", "港台電視31", "港台电视31", "港台31", "RTHK-31"],

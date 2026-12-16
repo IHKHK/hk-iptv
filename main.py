@@ -93,11 +93,12 @@ HK_MERGE_SOURCES = [
     ("myIPTV-ipv4", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u"),
     ("myIPTV-ipv6", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u"),
     ("iptv-sources-fmml6", "https://m3u.ibert.me/fmml_ipv6.m3u"),
+    ("hacks-HK", "https://live.hacks.tools/tv/ipv4/categories/hong_kong.m3u"),
 ]
 
 # 來源頻道名 → all_live 香港頻道名 (統一改名用)
 HK_MERGE_ALIASES = {
-    "翡翠台": ["翡翠台", "無綫翡翠台", "无线翡翠台", "TVB翡翠台", "Jade", "TVB Jade", "翡翠台 backup"],
+    "翡翠台": ["翡翠台", "翡翠", "無綫翡翠台", "无线翡翠台", "TVB翡翠台", "Jade", "TVB Jade", "翡翠台 backup"],
     "明珠台": ["明珠台", "無綫明珠台", "无线明珠台", "TVB明珠台", "Pearl", "TVB Pearl"],
     "TVB Plus": ["TVB Plus", "TVBPlus", "TVB+", "J2", "無綫J2", "无线J2", "TVB J2"],
     "TVB無線新聞": ["TVB無線新聞", "無線新聞", "無綫新聞", "無線新聞台", "無綫新聞台", "TVB新聞", "TVB新聞台", "TVB News"],
@@ -153,7 +154,7 @@ EXCLUDED_ENTRY_TERMS = (
 )
 EXCLUDED_GROUPS = {"Shop", "Auto"}
 # 完全移除嘅頻道（已無內容/停播）
-EXCLUDED_CHANNEL_TERMS = ("有線新聞", "有线新闻")
+EXCLUDED_CHANNEL_TERMS = ("有線新聞", "有线新闻", "台灣+", "台湾+")
 # 已知失效 (403/timeout) 嘅 URL，每次更新自動剔除
 BLOCKED_URLS = {
     "https://hoytv-live-stream.hoy.tv/ch77/index-fhd.m3u8",
@@ -757,6 +758,7 @@ def get_suxuang_hong_kong_entries(existing_urls):
 def _hk_norm_name(name):
     """頻道名正規化：繁簡統一、去括號/空格/連字符"""
     name = cc.convert(name.strip()).replace("臺", "台")
+    name = re.sub(r"\[[^\]]*\]", "", name)  # 移除 [BD]/[HD]/[VGA]/[geo-blocked] 等前綴標籤
     name = re.sub(r"[（(][^）)]*[）)]", "", name)
     name = name.replace("「", "").replace("」", "").replace(" ", "").replace("-", "")
     return name.lower()

@@ -2,8 +2,6 @@
 # Added from hk_live.m3u and Yang replay source
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/HOY 資訊台.webp" group-title="Hong Kong",HOY 資訊台
 http://cdn5.163189.xyz/163189/hoy78
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/HOY 資訊台.webp" group-title="Hong Kong",HOY 資訊台
-https://live.catvod.com/catvod_com.php?id=hoycaijing_twn&token=f680bca24d2341758f93155f999108511fb0640c9a63da71c4dc1519f880f082%3A1756452263
 #EXTINF:-1 tvg-id="Now Sports 精選" tvg-name="Now Sports 精選" tvg-logo="https://iptv.yang-1989.xyz/logo/Now%20Sports%20精選.webp" group-title="Hong Kong",Now Sports 精選
 https://iptv.yang-1989.xyz/hk/vnbqj8.m3u8
 #EXTINF:-1 tvg-id="Now Sports 精選" tvg-name="Now Sports 精選" tvg-logo="https://iptv.yang-1989.xyz/logo/Now%20Sports%20精選.webp" group-title="Hong Kong",Now Sports 精選
@@ -16,8 +14,6 @@ https://iptv.yang-1989.xyz/hk/hqytyb.m3u8
 http://psyl11.dyndns.tv:35451/live/axdynowtream/fSlawNmh15/23.ts
 #EXTINF:-1 tvg-id="Now新聞台" tvg-name="Now新聞台" tvg-logo="https://iptv.yang-1989.xyz/logo/Now新聞台.webp" group-title="Hong Kong",Now新聞台
 https://iptv.yang-1989.xyz/hk/3jka2w.m3u8
-#EXTINF:-1 group-title="Hong Kong",Now新聞台
-https://live.catvod.com/catvod_com.php?id=inews_twn&token=50f0a210fbbd9e81d8bbefb59e40784227e2e34222381983f3fa9ce4e9175641%3A1756452263
 #EXTINF:-1 tvg-id="Now直播台" tvg-name="Now直播台" tvg-logo="https://iptv.yang-1989.xyz/logo/Now直播台.webp" group-title="Hong Kong",Now直播台
 https://iptv.yang-1989.xyz/hk/qn8bj2.m3u8
 #EXTINF:-1 tvg-id="Now直播台" tvg-name="Now直播台" tvg-logo="https://iptv.yang-1989.xyz/logo/Now直播台.webp" group-title="Hong Kong",Now直播台
@@ -90,10 +86,6 @@ http://120.198.95.220:9901/tsfile/live/1004_1.m3u8?key=txiptv
 http://beishan008.asuscomm.com:8889/bysid/1.m3u8
 #EXTINF:-1 tvg-id="翡翠台" tvg-name="翡翠台" logo="https://iptv.yang-1989.xyz/logo/翡翠台.webp" group-title="Hong Kong",翡翠台
 https://iptv.yang-1989.xyz/hk/pqek6k.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/翡翠台.webp" group-title="Hong Kong",翡翠台
-https://live.catvod.com/catvod_com.php?id=jade_twn&token=e960bb618ea13130f68a84fac9f5584730243dd87530ef8a784e37ca7787556f%3A1756452263
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/翡翠台.webp" group-title="Hong Kong",翡翠台
-https://live.catvod.com/catvod_com.php?id=Jade_xue&token=66c3b3b629239f5493a8171c01696aa93b548da5225aac09547018d1a3261052%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/翡翠台4K.webp" group-title="Hong Kong",翡翠台4K
 http://cdn5.163189.xyz/163189/fct4k
 #EXTINF:-1 tvg-id="雷霆881" tvg-name="雷霆881" tvg-logo="https://iptv.yang-1989.xyz/logo/雷霆881.webp" group-title="Hong Kong",雷霆881
@@ -124,8 +116,6 @@ http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8
 #EXTINF:-1 tvg-id="鳳凰衛視中文台" tvg-name="鳳凰衛視中文台" logo="https://iptv.yang-1989.xyz/logo/凤凰中文台.webp" group-title="Hong Kong" catchup="append" catchup-days="3" catchup-source="?playseek=${(b)yyyyMMddHHmmss}-${(e)yyyyMMddHHmmss}" http-user-agent="okhttp/3.8",鳳凰中文
 #EXTVLCOPT:http-user-agent=okhttp/3.8
 https://iptv.yang-1989.xyz/hk/e66ke7.m3u8
-#EXTINF:-1 group-title="Hong Kong",鳳凰衛視
-https://live.catvod.com/catvod_com.php?id=phoenixtv_hd&token=2d57a281d2dea31f6f73dd9b32a8fcabd22a9b073a911f0ef8e492b19c347910%3A1756452263
 #EXTINF:-1 tvg-id="鳳凰衛視香港台" tvg-name="鳳凰衛視香港台" tvg-logo="https://iptv.yang-1989.xyz/logo/凤凰香港台.webp" group-title="Hong Kong" catchup="append" catchup-days="3" catchup-source="?playseek=${(b)yyyyMMddHHmmss}-${(e)yyyyMMddHHmmss}" http-user-agent="okhttp/3.8",鳳凰衛視·香港「72小時回看」
 #EXTVLCOPT:http-user-agent=okhttp/3.8
 https://iptv.yang-1989.xyz/hk/2vq72h.m3u8
@@ -150,8 +140,6 @@ http://php.jdshipin.com/TVOD/iptv.php?id=fhzx
 https://iptv.yang-1989.xyz/hk/ffyzgg.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰资讯台.webp" group-title="Hong Kong",鳳凰資訊
 http://playtv-live.ifeng.com/live/06OLEEWQKN4_audio.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰资讯台.webp" group-title="Hong Kong",鳳凰資訊
-https://live.catvod.com/catvod_com.php?id=phoenixinfo_hd&token=161525b90a13ba0397a5ced85887098c862bbe2e2f77abf9094485cf00860d14%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰香港台.webp" group-title="Hong Kong",鳳凰香港
 http://bobohome.ignorelist.com:20247/fengshows?id=3.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰香港台.webp" group-title="Hong Kong",鳳凰香港
@@ -160,8 +148,6 @@ http://43.152.224.209/qctv.fengshows.cn/live/0701phk72.flv
 http://php.jdshipin.com/TVOD/iptv.php?id=fhhk
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰香港台.webp" group-title="Hong Kong",鳳凰香港
 https://epg.pw/stream/5f16dc7fc8aaaed3205516c63e4a8c24bca9dbba1181684244729cf574505b0e.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/凤凰香港台.webp" group-title="Hong Kong",鳳凰香港
-https://live.catvod.com/catvod_com.php?id=hkphoenix_twn&token=46490ebd3bd0fde1e9614f9b1ea9666fe8422c8716f328efac87347e69e74474%3A1756452263
 #EXTINF:-1 tvg-id="AM864" tvg-name="AM864" tvg-logo="https://iptv.yang-1989.xyz/logo/AM864.webp" group-title="Hong Kong",AM864
 https://iptv.yang-1989.xyz/hk/6gfqzg.m3u8
 #EXTINF:-1 tvg-id="AM864" tvg-name="AM864" tvg-logo="https://iptv.yang-1989.xyz/logo/AM864.webp" group-title="Hong Kong",AM864
@@ -184,14 +170,10 @@ https://iptv.yang-1989.xyz/hk/7stg7j.m3u8
 https://cdn5.163189.xyz/live/rthk31/stream.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK31.webp" group-title="Hong Kong",RTHK31
 http://cdn5.163189.xyz/163189/rthk31
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK31.webp" group-title="Hong Kong",RTHK31
-https://live.catvod.com/catvod_com.php?id=rhk31_twn&token=137796001d5980c888362ca3457fc9f554ea1cf2da19922704954a566443c3e2%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK32.webp" group-title="Hong Kong",RTHK32
 https://cdn5.163189.xyz/live/rthk32/stream.m3u8
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK32.webp" group-title="Hong Kong",RTHK32
 http://cdn5.163189.xyz/163189/rthk32
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/RTHK32.webp" group-title="Hong Kong",RTHK32
-https://live.catvod.com/catvod_com.php?id=rhk32_twn&token=813d63cf8fbda9a8d39c0c0ea7e2fb7c99d553ad041e56433f3e75dbca9303da%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/TVB Plus.webp" group-title="Hong Kong",TVB Plus
 http://cdn5.163189.xyz/163189/tvbpvtt
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/TVB Plus.webp" group-title="Hong Kong",TVB Plus
@@ -204,24 +186,18 @@ http://cdn5.163189.xyz/163189/tvbp2
 https://iptv.yang-1989.xyz/hk/dpk49w.m3u8
 #EXTINF:-1 tvg-id="TVB Plus" tvg-name="TVB Plus" logo="https://iptv.yang-1989.xyz/logo/TVB Plus.webp" group-title="Hong Kong",TVB Plus
 https://iptv.yang-1989.xyz/hk/bjxfvn.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/TVB Plus.webp" group-title="Hong Kong",TVB Plus
-https://live.catvod.com/catvod_com.php?id=j2_twn&token=a57bd05a43adb4b8e00a2c1665cbadf1e1f98089020116a8da1c01206a78874a%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/ViuTV.webp" group-title="Hong Kong",ViuTV
 http://cdn5.163189.xyz/163189/viu
 #EXTINF:-1 tvg-id="ViuTV" tvg-name="ViuTV" logo="https://iptv.yang-1989.xyz/logo/ViuTV.webp" group-title="Hong Kong",ViuTV
 https://iptv.yang-1989.xyz/hk/x48q5h.m3u8
 #EXTINF:-1 tvg-id="ViuTV" tvg-name="ViuTV" logo="https://iptv.yang-1989.xyz/logo/ViuTV.webp" group-title="Hong Kong",ViuTV
 https://iptv.yang-1989.xyz/hk/fav36a.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/ViuTV.webp" group-title="Hong Kong",ViuTV
-https://live.catvod.com/catvod_com.php?id=viu1_twn&token=d04f1656e3f70080a3f464f287f3f78d889878612de2a305b71d23904fa65981%3A1756452263
 #EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/ViuTVsix.webp" group-title="Hong Kong",ViuTVsix
 http://cdn5.163189.xyz/163189/viu6
 #EXTINF:-1 tvg-id="ViuTVsix" tvg-name="ViuTVsix" logo="https://iptv.yang-1989.xyz/logo/ViuTVsix.webp" group-title="Hong Kong",ViuTVsix
 https://iptv.yang-1989.xyz/hk/zup36z.m3u8
 #EXTINF:-1 tvg-id="ViuTVsix" tvg-name="ViuTVsix" logo="https://iptv.yang-1989.xyz/logo/ViuTVsix.webp" group-title="Hong Kong",ViuTVsix
 https://iptv.yang-1989.xyz/hk/g4xz9t.m3u8
-#EXTINF:-1 logo="https://iptv.yang-1989.xyz/logo/ViuTVsix.webp" group-title="Hong Kong",ViuTVsix
-https://live.catvod.com/catvod_com.php?id=viusix_twn&token=9379609b527f050614eb8a162c347dd9eea20b2c495a89bb596d556014af58dc%3A1756452263
 #EXTINF:-1 tvg-id="澳視澳門" tvg-name="澳視澳門" tvg-logo="https://iptv.yang-1989.xyz/logo/澳視澳門.webp" group-title="macau",澳視澳門
 https://iptv.yang-1989.xyz/hk/r2fed2.m3u8
 #EXTINF:-1 tvg-name="澳视澳门" tvg-logo="https://gitee.com/suxuang/logo/raw/master/mylogo/澳视澳门.png" group-title="macau",澳視澳門

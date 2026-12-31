@@ -563,10 +563,14 @@ def _is_placeholder_playlist_body(body):
     return "#ext-x-playlist-type:vod" in lower and "#ext-x-endlist" in lower
 
 _YANG_PLACEHOLDER_CACHE = {}
+# 現行 Replay 清單提供嘅 URL 視為有效 (yang 伺服器會間歇回傳佔位，唔應該因此誤刪)
+_REPLAY_TRUSTED_URLS = set()
 
 def _is_yang_placeholder_url(url):
     """檢測 yang URL 係咪已過期佔位廣告；確認唔到 (網絡錯誤) 一律保留"""
     if not _is_yang_playlist_url(url):
+        return False
+    if url in _REPLAY_TRUSTED_URLS:
         return False
     if url in _YANG_PLACEHOLDER_CACHE:
         return _YANG_PLACEHOLDER_CACHE[url]
@@ -672,8 +676,6 @@ def get_replay_entries(existing_urls):
         urls = [line.strip() for line in entry if line.strip().startswith("http")]
         if not urls or any(url in existing_urls for url in urls):
             continue
-        if any(_is_yang_placeholder_url(url) for url in urls):
-            continue
 
         entry[0] = (
             f'{entry[0][:group.start()]}group-title="{REPLAY_GROUPS[group.group(1)]}"'
@@ -681,6 +683,7 @@ def get_replay_entries(existing_urls):
         )
         entries.append(entry)
         existing_urls.update(urls)
+        _REPLAY_TRUSTED_URLS.update(urls)
 
     print(f"🔁 已加入 {len(entries)} 個 Replay 頻道。", flush=True)
     return entries

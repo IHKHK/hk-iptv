@@ -255,6 +255,22 @@ BLOCKED_URLS = {
     "http://iptv.4666888.xyz/iptv2A.php?id=31",
 }
 PRIORITY_GROUPS = ["Hong Kong", "macau", "China", "Taiwan", "Japan", "Korea", "United States", "Canada"]
+# 同一頻道多條線路時嘅播放優先次序：TVB Plus 將 H.264/MPEG-TS 放第一，
+# 避免 FongMi 先播 HEVC + fMP4 + 字幕線路時約兩分鐘斷線重連。
+PREFERRED_CHANNEL_URLS = {
+    "TVB Plus": [
+        "http://cdn5.163189.xyz/163189/tvbp",  # H.264/MPEG-TS，無獨立字幕軌
+        "http://cdn5.163189.xyz/163189/tvbpvtt",
+        "http://r.jdshipin.com/ndGgS",
+    ],
+}
+
+def get_url_preference(name, url):
+    preferred = PREFERRED_CHANNEL_URLS.get(name, ())
+    try:
+        return (0, preferred.index(url))
+    except ValueError:
+        return (1, 0)
 # 同名頻道統一 logo (name -> logo URL)，套用於 Hong Kong / China / Taiwan
 LOGO_OVERRIDES = {
     "翡翠台": "https://iptv.yang-1989.xyz/logo/翡翠台.webp",
@@ -456,7 +472,9 @@ def sort_m3u_entries(content):
         except ValueError:
             chinese_first = 0 if re.search(r'[\u4e00-\u9fff]', group_name) else 1
             group_order = (1, chinese_first, group_name.casefold())
-        return (*group_order, get_sort_key({"name": entry[0].split(",", 1)[-1]}))
+        name = entry[0].split(",", 1)[-1]
+        url = next((line.strip() for line in entry[1:] if line.strip().startswith("http")), "")
+        return (*group_order, get_sort_key({"name": name}), get_url_preference(name, url))
 
     entries.sort(key=entry_sort_key)
     return "\n".join(header + [line for entry in entries for line in entry])

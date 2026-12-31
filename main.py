@@ -36,6 +36,8 @@ SOURCE_URLS = [
 
 ALL_LIVE_SOURCE = "https://iptv-org.github.io/iptv/index.m3u"
 REPLAY_SOURCE = "https://live.yang-1989.eu.org/live.m3u"
+# 新 live.m3u 只有 Twitch / SOOP / 提示，冇 Relay 頻道；保留舊 Relay 清單作後備
+LEGACY_REPLAY_SOURCES = ["https://iptv.yang-1989.xyz/playlist.m3u"]
 REPLAY_GROUPS = {
     "•中國「Relay」": "China",
     "•台灣「Relay」": "Taiwan Replay",
@@ -656,31 +658,36 @@ def set_group_for_url(content, url, group_name):
     return content
 
 def get_replay_entries(existing_urls):
-    try:
-        response = requests.get(REPLAY_SOURCE, timeout=60)
-        response.raise_for_status()
-    except requests.RequestException as e:
-        print(f"⚠️ 無法更新 Replay 清單: {e}", flush=True)
-        return []
-
     entries = []
-    for entry in get_m3u_entries(response.text):
-        group = re.search(r'group-title="([^"]*)"', entry[0])
-        if not group or group.group(1) not in REPLAY_GROUPS:
+    for source in [REPLAY_SOURCE, *LEGACY_REPLAY_SOURCES]:
+        try:
+            response = requests.get(source, timeout=60)
+            response.raise_for_status()
+        except requests.RequestException as e:
+            print(f"⚠️ 無法更新 Replay 清單 ({source}): {e}", flush=True)
             continue
 
-        urls = [line.strip() for line in entry if line.strip().startswith("http")]
-        if not urls or any(url in existing_urls for url in urls):
-            continue
-        if any(_is_yang_placeholder_url(url) for url in urls):
-            continue
+        added = 0
+        for entry in get_m3u_entries(response.text):
+            group = re.search(r'group-title="([^"]*)"', entry[0])
+            if not group or group.group(1) not in REPLAY_GROUPS:
+                continue
 
-        entry[0] = (
-            f'{entry[0][:group.start()]}group-title="{REPLAY_GROUPS[group.group(1)]}"'
-            f'{entry[0][group.end():]}'
-        )
-        entries.append(entry)
-        existing_urls.update(urls)
+            urls = [line.strip() for line in entry if line.strip().startswith("http")]
+            if not urls or any(url in existing_urls for url in urls):
+                continue
+            if any(_is_yang_placeholder_url(url) for url in urls):
+                continue
+
+            entry[0] = (
+                f'{entry[0][:group.start()]}group-title="{REPLAY_GROUPS[group.group(1)]}"'
+                f'{entry[0][group.end():]}'
+            )
+            entries.append(entry)
+            existing_urls.update(urls)
+            added += 1
+
+        print(f"🔁 Replay 來源 {source}: 加入 {added} 條。", flush=True)
 
     print(f"🔁 已加入 {len(entries)} 個 Replay 頻道。", flush=True)
     return entries

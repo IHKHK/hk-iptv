@@ -1,6 +1,7 @@
 import requests
 import re
 import os
+import time
 import datetime
 from concurrent.futures import ThreadPoolExecutor
 from opencc import OpenCC
@@ -203,6 +204,7 @@ BLOCKED_URLS = {
     "https://v3.mediacast.hk/webcast/bshdlive-pc/playlist.m3u8",
     "http://r.jdshipin.com/sFw4S",
     "http://php.jdshipin.com/TVOD/iptv.php?id=hoytv",
+    "http://cdn5.163189.xyz/163189/tvbp2",
     "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk31",
     "http://php.jdshipin.com:8880/TVOD/iptv.php?id=rthk32",
     "http://r.jdshipin.com/Nr5jq",
@@ -518,6 +520,97 @@ def filter_allowed_country_entries(content):
     print(f"🌎 保留 {len(entries)} 個指定國家頻道。", flush=True)
     return "\n".join(header + [line for entry in entries for line in entry])
 
+def _is_yang_playlist_url(url):
+    """係咪 yang-1989 嘅直播播放清單 URL (唔包 logo 圖)"""
+    if "iptv.yang-1989.xyz" not in url:
+        return False
+    path = url.split("?", 1)[0].lower()
+    if "/logo/" in path:
+        return False
+    return path.endswith(".m3u8")
+
+def _fetch_yang_playlist_head(url):
+    try:
+        response = requests.get(
+            url,
+            timeout=(5, 10),
+            stream=True,
+            allow_redirects=True,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                              "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+                "Accept": "*/*",
+            },
+        )
+        try:
+            body = b""
+            for chunk in response.iter_content(2048):
+                body += chunk
+                if len(body) >= 4096:
+                    break
+            status = response.status_code
+        finally:
+            response.close()
+        return status, body.decode("utf-8", errors="ignore")
+    except requests.RequestException:
+        return None, ""
+
+def _is_placeholder_playlist_body(body):
+    """yang 過期佔位係 10 秒 VOD 廣告 (播放清單含 /__assets/)"""
+    lower = body.lower()
+    if "/__assets/" in lower:
+        return True
+    return "#ext-x-playlist-type:vod" in lower and "#ext-x-endlist" in lower
+
+_YANG_PLACEHOLDER_CACHE = {}
+
+def _is_yang_placeholder_url(url):
+    """檢測 yang URL 係咪已過期佔位廣告；確認唔到 (網絡錯誤) 一律保留"""
+    if not _is_yang_playlist_url(url):
+        return False
+    if url in _YANG_PLACEHOLDER_CACHE:
+        return _YANG_PLACEHOLDER_CACHE[url]
+
+    confirmed = 0
+    result = False
+    for attempt in range(2):
+        status, body = _fetch_yang_playlist_head(url)
+        stripped = body.lstrip()
+        if status == 200 and stripped.upper().startswith("#EXTM3U") and _is_placeholder_playlist_body(body):
+            confirmed += 1
+            if confirmed >= 2:
+                result = True
+                break
+            time.sleep(1.2)
+        elif status == 200 and stripped:
+            # 正常直播清單 (或臨時其他內容) → 保留
+            break
+        else:
+            time.sleep(0.8)
+    _YANG_PLACEHOLDER_CACHE[url] = result
+    time.sleep(0.3)
+    return result
+
+def filter_placeholder_entries(content):
+    """剔除 yang-1989 已過期佔位廣告頻道 (避免香港 group 豁免死鏈檢測而殘留)"""
+    lines = content.splitlines()
+    first_entry = next(
+        (index for index, line in enumerate(lines) if line.startswith("#EXTINF")),
+        len(lines),
+    )
+    header = lines[:first_entry]
+    entries = []
+    removed = 0
+    for entry in get_m3u_entries(content):
+        urls = [line.strip() for line in entry if line.strip().startswith("http")]
+        if any(_is_yang_placeholder_url(url) for url in urls):
+            removed += 1
+            continue
+        entries.append(entry)
+
+    print(f"🧪 已剔除 {removed} 個過期佔位 (yang placeholder) 頻道。", flush=True)
+    return "\n".join(header + [line for entry in entries for line in entry])
+
 def filter_unwanted_entries(content):
     lines = content.splitlines()
     first_entry = next(
@@ -578,6 +671,8 @@ def get_replay_entries(existing_urls):
 
         urls = [line.strip() for line in entry if line.strip().startswith("http")]
         if not urls or any(url in existing_urls for url in urls):
+            continue
+        if any(_is_yang_placeholder_url(url) for url in urls):
             continue
 
         entry[0] = (
@@ -834,6 +929,8 @@ def get_static_hk_entries(existing_urls):
     for entry in get_m3u_entries(content):
         urls = [line.strip() for line in entry if line.strip().startswith("http")]
         if not urls or any(url in existing_urls for url in urls):
+            continue
+        if any(_is_yang_placeholder_url(url) for url in urls):
             continue
         entry[0] = set_group_title(entry[0], "Hong Kong")
         entries.append(entry)
@@ -1148,6 +1245,7 @@ def generate_all_m3u(hk_channels):
         global_content = set_group_for_url(global_content, url, "Taiwan")
 
     global_content = global_content.replace('group-title="Taiwan Replay"', 'group-title="Taiwan"')
+    global_content = filter_placeholder_entries(global_content)
     global_content = filter_unwanted_entries(global_content)
     global_content = filter_dead_urls(global_content)
     global_content = sort_m3u_entries(global_content)

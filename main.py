@@ -95,6 +95,7 @@ HK_MERGE_SOURCES = [
     ("myIPTV-ipv6", "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u"),
     ("iptv-sources-fmml6", "https://m3u.ibert.me/fmml_ipv6.m3u"),
     ("hacks-HK", "https://live.hacks.tools/tv/ipv4/categories/hong_kong.m3u"),
+    ("sammy0101-hk", "https://cdn.jsdelivr.net/gh/sammy0101/hk-iptv-auto@main/hk_live.m3u"),
     ("20210730-IPTV", "https://raw.githubusercontent.com/IHKHK/hk-iptv/main/hk_sources/20210730-IPTV.m3u"),
 ]
 
@@ -200,6 +201,8 @@ BLOCKED_URLS = {
     "http://php.jdshipin.com:8880/TVOD/iptv.php?id=fct4",
     "http://116.77.33.98:44330/tsfile/live/1008_1.m3u8?key=txiptv&playlive=0&authid=0",
     "http://45.192.97.170:8880/play/1215.m3u8",
+    "http://45.192.97.170:8880/play/1203.m3u8",
+    "https://rainews1-live.akamaized.net/hls/live/598326/rainews1/rainews1/playlist.m3u8",
     "http://php.jdshipin.com:8880/TVOD/iptv.php?id=j1",
     "https://v3.mediacast.hk/webcast/bshdlive-pc/playlist.m3u8",
     "http://r.jdshipin.com/sFw4S",
@@ -873,23 +876,29 @@ def _match_hk_channel(name, target_map, alias_map):
             return target
     return None
 
-def check_live_url(url):
-    """HK 合併專用連線檢測：要 200/206 且非 HTML 錯誤頁"""
+def resolve_live_url(url):
+    """連線檢測：要 200/206 且非 HTML 錯誤頁；有效時回傳 redirect 後最終 URL，否則空字串"""
     try:
         response = requests.get(
-            url, timeout=(5, 10), stream=True,
+            url, timeout=(5, 10), stream=True, allow_redirects=True,
             headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"},
         )
         if response.status_code not in (200, 206):
-            return False
+            response.close()
+            return ""
         ctype = response.headers.get("content-type", "").lower()
         chunk = next(response.iter_content(2048), b"")
+        final_url = response.url or url
         response.close()
         if "text/html" in ctype or b"<html" in chunk[:512].lower():
-            return False
-        return True
+            return ""
+        return final_url
     except Exception:
-        return False
+        return ""
+
+def check_live_url(url):
+    """HK 合併專用連線檢測：要 200/206 且非 HTML 錯誤頁"""
+    return bool(resolve_live_url(url))
 
 def check_live_urls(channels, workers=32):
     if not channels:
@@ -967,9 +976,8 @@ def get_merged_hk_entries(existing_urls):
         fetched = list(pool.map(fetch_source, HK_MERGE_SOURCES))
 
     candidates = []
+    existing_paths = {url.split("?", 1)[0] for url in existing_urls}
     seen_paths = set()
-    per_channel = {}
-    max_per_channel = 4
     for label, text in fetched:
         if not text:
             continue
@@ -981,31 +989,57 @@ def get_merged_hk_entries(existing_urls):
             target = _match_hk_channel(source_name, target_map, alias_map)
             if not target:
                 continue
-            if per_channel.get(target, 0) >= max_per_channel:
-                continue
             url = next((l.strip() for l in entry[1:] if l.strip().startswith("http")), "")
             if not url:
                 continue
+            # 跳過已知失效/blocklist 及已存在 URL
+            if url in BLOCKED_URLS or url in existing_urls:
+                continue
             if "4k" in _hk_norm_name(source_name) and f"{target}4K" in target_values:
                 target = f"{target}4K"
-            # 去重：URL 完全相同 或 同頻道同路徑 (只差 token/query)
+            # 初步去重：URL 路徑已存在 或 同頻道同路徑 (只差 token/query)
             url_path = url.split("?", 1)[0]
-            dedupe_key = (target, url_path)
-            if url in existing_urls or dedupe_key in seen_paths:
+            if url_path in existing_paths:
                 continue
-            existing_urls.add(url)
+            dedupe_key = (target, url_path)
+            if dedupe_key in seen_paths:
+                continue
             seen_paths.add(dedupe_key)
-            candidates.append({"name": target, "url": url})
-            per_channel[target] = per_channel.get(target, 0) + 1
+            candidates.append({"name": target, "url": url, "label": label})
             matched += 1
         print(f"🇭🇰 {label}: 匹配 {matched} 條已有香港頻道", flush=True)
 
-    alive = check_live_urls(candidates)
-    removed = len(candidates) - len(alive)
-    print(f"🔗 額外合併連線檢測: 保留 {len(alive)} / 剔除 {removed} 條失效", flush=True)
+    # 先逐條測連線，取得 redirect 後最終 URL，再按最終 URL 去重及套用每台上限
+    if candidates:
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            final_urls = list(pool.map(resolve_live_url, [c["url"] for c in candidates]))
+    else:
+        final_urls = []
+
+    per_channel = {}
+    max_per_channel = 4
+    accepted = []
+    seen_final_paths = set()
+    for channel, final_url in zip(candidates, final_urls):
+        if not final_url:
+            continue
+        final_path = final_url.split("?", 1)[0]
+        if final_path in existing_paths or final_path in seen_final_paths:
+            continue
+        if per_channel.get(channel["name"], 0) >= max_per_channel:
+            continue
+        per_channel[channel["name"]] = per_channel.get(channel["name"], 0) + 1
+        seen_final_paths.add(final_path)
+        existing_urls.add(channel["url"])
+        existing_urls.add(final_url)
+        existing_paths.add(final_path)
+        accepted.append(channel)
+
+    removed = len(candidates) - len(accepted)
+    print(f"🔗 額外合併連線檢測: 保留 {len(accepted)} / 剔除 {removed} 條失效或重複", flush=True)
 
     entries = []
-    for channel in alive:
+    for channel in accepted:
         entries.append([
             f'#EXTINF:-1 group-title="Hong Kong",{channel["name"]}',
             channel["url"],

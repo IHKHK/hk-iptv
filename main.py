@@ -35,7 +35,7 @@ SOURCE_URLS = [
 ]
 
 ALL_LIVE_SOURCE = "https://iptv-org.github.io/iptv/index.m3u"
-REPLAY_SOURCE = "https://iptv.yang-1989.xyz/playlist.m3u"
+REPLAY_SOURCE = "https://live.yang-1989.eu.org/live.m3u"
 REPLAY_GROUPS = {
     "•中國「Relay」": "China",
     "•台灣「Relay」": "Taiwan Replay",
